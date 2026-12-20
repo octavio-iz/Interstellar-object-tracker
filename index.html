@@ -4,6 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Interstellar Object Tracker</title>
+<meta name="claude:search" content="A dark mission-control dashboard of the three confirmed interstellar objects, 1I/ʻOumuamua, 2I/Borisov and 3I/ATLAS, with a rotatable 3D map of their real orbits, a watchlist, a discovery timeline and a sourced news log. Readers select an object, play its flyby and see how the Rubin Observatory searches for the next one. Space tracker, orbit visualiser." />
+<meta name="description" content="A live dashboard of the three confirmed interstellar objects, 1I/ʻOumuamua, 2I/Borisov and 3I/ATLAS: a 3D map of their real orbits, where they are today, what we've learned, and how the Rubin Observatory is searching for the fourth." />
+<meta name="theme-color" content="#0d0d12" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Interstellar Object Tracker" />
+<meta property="og:description" content="Three confirmed visitors from other stars, mapped from their real orbits. Rubin is watching for the fourth." />
+<meta property="og:url" content="https://octavio-iz.github.io/Interstellar-object-tracker/" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230d0d12'/%3E%3Cellipse cx='20' cy='20' rx='15' ry='5.5' fill='none' stroke='%237fd4ff' stroke-width='1.4' opacity='.55'/%3E%3Cpath d='M6 31 Q20 7 34 31' fill='none' stroke='%237fd4ff' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='20' r='2.8' fill='%237fd4ff'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,7 +21,7 @@
 :root{
   --bg:#0d0d12; --panel:#15151d; --panel-2:#1b1b25;
   --hair:#2a2a36; --soft:#20202b;
-  --text:#e2e2ea; --mid:#a3a3b2; --dim:#7c7c8c;      /* dim ≥4.5:1 on panel */
+  --text:#e2e2ea; --mid:#a3a3b2; --dim:#8a8a9a;      /* dim ≥5:1 on panel and panel-2 */
   --accent:#7fd4ff; --gal:#8f8ae0;
   --iso-a:#ffd23f; --iso-b:#4aa3ff; --iso-c:#35e07f;
   --font-display:"Space Grotesk",system-ui,sans-serif;
@@ -32,7 +41,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 .mh-id{display:flex;align-items:center;gap:12px;}
 .mh-glyph{color:var(--accent);opacity:.85;display:grid;place-items:center;}
 .mh-title{margin:0;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:.02em;}
-.mh-sub{margin:1px 0 0;font-family:var(--font-mono);font-size:11px;color:var(--dim);letter-spacing:.04em;}
+.mh-sub{margin:2px 0 0;font-family:var(--font-body);font-size:13px;color:var(--mid);letter-spacing:0;}
 .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:4px;}
 .tab{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:transparent;border:0;border-radius:7px;padding:9px 16px;cursor:pointer;transition:.15s;min-height:36px;}
 .tab:hover{color:var(--mid);}
@@ -57,7 +66,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 .hero-au{font-family:var(--font-mono);font-weight:500;font-size:44px;line-height:1;letter-spacing:-.01em;}
 .hero-au small{font-size:16px;color:var(--mid);font-weight:400;letter-spacing:0;}
 .hero-au-wrap{display:flex;flex-direction:column;gap:3px;}
-.hero-au-l{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);}
+.hero-au-l{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);}
 .hero-facts{display:flex;gap:var(--s3);align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--mid);flex-wrap:wrap;}
 .hero-facts b{color:var(--text);font-weight:500;}
 .hero-dep{display:flex;flex-direction:column;justify-content:center;gap:6px;border-left:1px solid var(--soft);padding-left:var(--s3);font-family:var(--font-mono);font-size:11px;color:var(--dim);}
@@ -144,9 +153,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 
 /* ============ SCROLL AREAS / GROUP RULES ============ */
 .scroll{flex:1;min-height:0;overflow-y:auto;padding:var(--s2);display:flex;flex-direction:column;gap:10px;}
-.scroll::-webkit-scrollbar{width:8px;}
+.scroll,.news-wrap,.data-wrap,.src-wrap{scrollbar-color:var(--hair) transparent;scrollbar-width:thin;}
+.scroll::-webkit-scrollbar,.news-wrap::-webkit-scrollbar,.data-wrap::-webkit-scrollbar,.src-wrap::-webkit-scrollbar{width:8px;height:8px;background:transparent;}
+.news-wrap::-webkit-scrollbar-thumb,.data-wrap::-webkit-scrollbar-thumb,.src-wrap::-webkit-scrollbar-thumb{background:var(--hair);border-radius:8px;}
 .scroll::-webkit-scrollbar-thumb{background:var(--hair);border-radius:8px;}
-.rule{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 0;}
+.rule{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 0;}
 .rule::after{content:"";flex:1;height:1px;background:var(--soft);}
 .rule .live-tag{color:var(--iso-c);letter-spacing:.1em;display:flex;align-items:center;gap:6px;}
 .rule-btn{border:0;background:transparent;width:100%;cursor:pointer;text-align:left;padding:8px 2px;min-height:36px;}
@@ -168,7 +179,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 .card-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;}
 .metrics{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;}
 .metric{display:flex;flex-direction:column;gap:2px;}
-.m-k{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);}
+.m-k{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);}
 .m-v{font-family:var(--font-mono);font-size:13px;}
 .traits{margin-top:10px;font-size:12px;line-height:1.5;color:var(--mid);}
 .card-expert{display:none;}
@@ -205,7 +216,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 .cstat{display:flex;flex-direction:column;}
 .cstat-v{font-family:var(--font-mono);font-size:21px;font-weight:500;line-height:1.05;}
 .cstat-v.accent{color:var(--accent);}
-.cstat-l{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--dim);margin-top:3px;}
+.cstat-l{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--dim);margin-top:3px;}
 .gl{stroke:var(--soft);stroke-dasharray:2 4;}
 .tl{fill:var(--dim);font-family:var(--font-mono);font-size:10px;}
 .rowlbl{fill:var(--mid);font-family:var(--font-mono);font-size:10.5px;}
@@ -249,6 +260,32 @@ table.elements{border-collapse:collapse;width:100%;font-family:var(--font-mono);
 .news-t{font-family:var(--font-display);font-weight:500;font-size:14px;margin-top:3px;}
 .news-b{font-size:12px;color:var(--mid);margin-top:4px;line-height:1.55;}
 .news-obj{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;}
+.news-src{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);margin-top:7px;}
+.news-src a,.src-list a{color:var(--accent);text-decoration:none;}
+.news-src a:hover,.src-list a:hover{text-decoration:underline;}
+.news-wrap{max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-content:start;}
+.news-wrap .watchbox{grid-column:1/-1;}
+.watchbox .dot{width:8px;height:8px;}
+/* ============ SOURCES TAB ============ */
+.src-wrap{flex:1;min-height:0;overflow-y:auto;padding:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:var(--s3);align-content:start;}
+.src-h{font-family:var(--font-display);font-weight:600;font-size:15px;margin:0 0 10px;}
+.method{display:flex;flex-direction:column;gap:10px;}
+.mcard{border:1px solid var(--soft);border-radius:10px;background:var(--panel-2);padding:12px 14px;font-size:12.5px;color:var(--mid);line-height:1.55;}
+.mcard b{display:block;color:var(--text);font-family:var(--font-display);font-weight:500;font-size:13.5px;margin-bottom:3px;}
+.src-list{margin:0;padding-left:26px;font-size:12.5px;color:var(--mid);line-height:1.5;columns:2 300px;column-gap:28px;}
+.src-list li{margin-bottom:8px;break-inside:avoid;}
+.src-list li::marker{font-family:var(--font-mono);font-size:11px;color:var(--dim);}
+.src-list .pub{color:var(--dim);font-family:var(--font-mono);font-size:10.5px;}
+.src-foot{grid-column:1/-1;font-family:var(--font-mono);font-size:11px;color:var(--dim);border-top:1px solid var(--soft);padding-top:12px;}
+.legend-m{display:none;}
+sup.cite{font-size:9px;line-height:0;margin-left:1px;}
+sup.cite a{color:var(--accent);text-decoration:none;font-family:var(--font-mono);}
+sup.cite a:hover{text-decoration:underline;}
+sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:2px;}
+.map-fallback{position:absolute;inset:0;display:none;}
+.map-fallback.on{display:block;}
+.map-fallback svg{width:100%;height:100%;display:block;}
+.fb-note{position:absolute;top:12px;right:14px;font-family:var(--font-mono);font-size:10.5px;color:var(--dim);background:rgba(13,13,18,.7);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;}
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
@@ -260,7 +297,25 @@ table.elements{border-collapse:collapse;width:100%;font-family:var(--font-mono);
   .hero-dep{border-left:0;padding-left:0;border-top:1px solid var(--soft);padding-top:10px;flex-direction:row;gap:var(--s2);width:100%;}
   .hero-au{font-size:34px;}
 }
-@media (max-width:600px){.metrics{grid-template-columns:1fr;}.hero-name{font-size:21px;}.hero-au{font-size:30px;}.tabs{order:3;width:100%;justify-content:stretch;}.tab{flex:1;}}
+@media (max-width:900px){.src-wrap{grid-template-columns:1fr;}}
+@media (max-width:600px){
+  .app{padding:10px;}
+  .masthead{padding:6px 4px;gap:10px;}
+  .mh-meta{width:100%;}
+  .clock{display:none;}
+  .sync{flex:1;}
+  .metrics{grid-template-columns:1fr 1fr;}.hero-name{font-size:21px;}.hero-au{font-size:30px;}
+  .hero{padding:14px 16px;}
+  .tabs{order:3;width:100%;justify-content:stretch;}.tab{flex:1;padding:9px 8px;}
+  .grid{grid-template-rows:400px auto auto auto;}
+  .map-legend{display:none;}
+  .legend-m{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 14px;border-top:1px solid var(--soft);}
+  .map-hint{display:none;}
+  .p-watch{max-height:none;}
+  .p-watch .scroll,.p-inst .scroll{overflow:visible;}
+  .news-wrap{grid-template-columns:1fr;}
+  .fb-note{left:14px;right:auto;}
+}
 </style>
 </head>
 
@@ -273,16 +328,17 @@ table.elements{border-collapse:collapse;width:100%;font-family:var(--font-mono);
       </div>
       <div>
         <h1 class="mh-title">Interstellar Object Tracker</h1>
-        <p class="mh-sub">Confirmed &amp; candidate extrasolar objects</p>
+        <p class="mh-sub">Three confirmed visitors from other stars. Rubin is watching for the fourth.</p>
       </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Views">
       <button class="tab on" role="tab" aria-selected="true" data-view="dash">Dashboard</button>
       <button class="tab" role="tab" aria-selected="false" data-view="data">Data</button>
       <button class="tab" role="tab" aria-selected="false" data-view="news">News</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="sources">Sources</button>
     </nav>
     <div class="mh-meta">
-      <div class="sync" id="sync-pill" title="Ephemeris source"><span class="dot" id="sync-dot"></span><span id="sync-txt">cached elements</span></div>
+      <div class="sync" id="sync-pill" title="Where the orbit data comes from"><span class="dot" id="sync-dot"></span><span id="sync-txt">Orbits from JPL · checked 20 Dec 2026</span></div>
       <div class="clock"><small>UTC</small><span id="s-clock">--:--:--</span></div>
     </div>
   </header>
@@ -321,12 +377,14 @@ table.elements{border-collapse:collapse;width:100%;font-family:var(--font-mono);
           </div>
           <div class="map-hint" id="map-hint">drag to tilt · scroll or pinch to zoom</div>
           <div class="touch-hint" id="touch-hint">Use two fingers to rotate the map</div>
+          <div class="map-fallback" id="map-fallback" aria-hidden="true"></div>
           <div class="map-lost" id="map-lost">Graphics context was released by the browser.<br>Restoring…</div>
         </div>
+        <div class="legend-m" id="legend-m"></div>
       </section>
 
-      <aside class="panel p-watch" aria-label="Live watchlist">
-        <div class="p-head"><span class="eyebrow">Live watchlist</span><span class="eyebrow dim" id="watch-count">—</span></div>
+      <aside class="panel p-watch" aria-label="Watchlist">
+        <div class="p-head"><span class="eyebrow">Watchlist</span><span class="eyebrow dim" id="watch-count">—</span></div>
         <div class="scroll" id="catalog"></div>
       </aside>
 
@@ -355,8 +413,16 @@ table.elements{border-collapse:collapse;width:100%;font-family:var(--font-mono);
   <!-- NEWS -->
   <main class="view" id="view-news">
     <section class="panel" style="flex:1;">
-      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Mission log</span></div>
+      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Mission log · newest first</span></div>
       <div class="news-wrap" id="news-list"></div>
+    </section>
+  </main>
+
+  <!-- SOURCES -->
+  <main class="view" id="view-sources">
+    <section class="panel" style="flex:1;">
+      <div class="p-head"><span class="eyebrow">Sources &amp; methods</span><span class="eyebrow dim">Checked 20 Dec 2026</span></div>
+      <div class="src-wrap" id="sources"></div>
     </section>
   </main>
 </div>
@@ -383,54 +449,89 @@ const ISO=[
  { id:"1I", name:"1I/ʻOumuamua", desig:"1I/2017 U1", year:2017,
    e:1.2011, q:0.2559, inc:122.74, Om:24.597, w:241.81, tp:"2017-09-09",
    disc:"2017-10-19", lastObs:"2018-01-02", by:"Pan-STARRS 1, Haleakalā",
-   cls:"Unknown / hybrid", vinf:26.33, color:0xffd23f, hex:"#ffd23f", hid:"'Oumuamua",
+   cls:"Asteroid-like / no coma", vinf:26.33, color:0xffd23f, hex:"#ffd23f", hid:"'Oumuamua",
    origin:"Lyra (near solar apex)",
-   traits:"Elongated, cigar-shaped body. Showed non-gravitational acceleration on departure with no visible tail." },
+   traits:"The first known interstellar object. No coma or tail, yet it sped up slightly as it left; outgassing hydrogen is the leading explanation. Roughly 100 m across.", src:["s-1i","s-micheli","s-bergner"] },
  { id:"2I", name:"2I/Borisov", desig:"2I/2019 Q4", year:2019,
    e:3.357, q:2.0066, inc:44.053, Om:308.15, w:209.12, tp:"2019-12-08",
-   disc:"2019-08-30", lastObs:"2020-08-06", by:"Gennadiy Borisov (amateur)",
+   disc:"2019-08-30", lastObs:"2020-09-15", lastObsLabel:"Sep 2020", by:"Gennadiy Borisov (amateur, self-built 0.65 m telescope)",
    cls:"Comet", vinf:32.3, color:0x4aa3ff, hex:"#4aa3ff", hid:"2I",
    origin:"Cassiopeia",
-   traits:"First confirmed extrasolar comet. Outgassed CO and water with a full dusty tail." },
+   traits:"The first interstellar comet, found by an amateur. Far richer in carbon monoxide than our comets. Nucleus 0.4 km or less.", src:["s-2i"] },
  { id:"3I", name:"3I/ATLAS", desig:"C/2025 N1", year:2025,
    e:6.1414, q:1.3565, inc:175.12, Om:322.17, w:128.02, tp:"2025-10-29",
    disc:"2025-07-01", lastObs:null, by:"ATLAS, Río Hurtado, Chile",
    cls:"Comet", vinf:58.0, color:0x35e07f, hex:"#35e07f", hid:"C/2025 N1",
    origin:"Sagittarius (galactic center)", galOut:"outbound 51 km/s", galUp:"+18.5 km/s (upward)", dep:"toward Gemini",
-   traits:"Largest, brightest ISO yet. C-13 depleted, CO₂-rich; retrograde orbit inclined just 5° to the ecliptic. Possibly older than the solar system." }
+   arcEnd:"2026-02-19",
+   traits:"The largest and fastest visitor yet: a dark nucleus about 2.2 km across. Rich in CO₂, methanol and nitrogen; likely more than twice as old as the Sun.", src:["s-jpl3i","s-nucleus","s-eso"] }
 ];
 const CAND=[
  { id:"IM1", name:"CNEOS 2014-01-08", alias:"IM1", year:2014, vel:44.8, event:"Bolide over the Pacific",
-   note:"Flagged for exceptionally high speed and material strength; interstellar origin contested." },
- { id:"IM2", name:"CNEOS 2017-03-09", alias:"IM2", year:2017, vel:40.0, event:"Bolide over the Atlantic",
+   note:"Proposed as interstellar from its catalogued speed; later studies point to measurement error." },
+ { id:"IM2", name:"CNEOS 2017-03-09", alias:"IM2", year:2017, vel:40.0, event:"Bolide in the CNEOS catalog",
    note:"Similarly anomalous high-velocity trajectory. Unconfirmed." }
 ];
 const INST=[
  { name:"Vera C. Rubin Observatory", type:"Wide survey", site:"Cerro Pachón, Chile", ap:"8.4 m", role:"Discovery",
-   desc:"High-cadence LSST across the southern sky. Expected to sharply raise ISO detection rates." },
- { name:"ATLAS", type:"NEO alert", site:"Multi-site", ap:"0.5 m ×4", role:"Discovery",
-   desc:"Robotic near-Earth survey. Discovered 3I/ATLAS." },
- { name:"Pan-STARRS", type:"Wide survey", site:"Haleakalā, HI", ap:"1.8 m", role:"Discovery",
-   desc:"Continuously sweeps the northern sky from Hawaii. Discovered 1I/ʻOumuamua." },
- { name:"Amateur Astronomer Network", type:"Crowdsourced", site:"Worldwide", ap:"Varies", role:"Follow-up",
-   desc:"Global optical tracking with custom and commercial rigs. Credited with discovering 2I/Borisov." }
+   desc:"Its 10-year survey began on 29 Jun 2026. It photographs the visible southern sky every few nights and sends alerts within about two minutes. It also caught 3I in its own images 10 days before discovery." },
+ { name:"ATLAS", type:"NEO alert", site:"Río Hurtado, Chile (one of 4 sites)", ap:"0.5 m", role:"Discovery",
+   desc:"Robotic near-Earth asteroid survey. Discovered 3I/ATLAS on 1 Jul 2025." },
+ { name:"Pan-STARRS", type:"Wide survey", site:"Haleakalā, Hawaiʻi", ap:"1.8 m", role:"Discovery",
+   desc:"Sweeps the northern sky from Hawaiʻi. Discovered 1I/ʻOumuamua on 19 Oct 2017." },
+ { name:"Gennadiy Borisov", type:"Amateur", site:"MARGO Observatory, Crimea", ap:"0.65 m, self-built", role:"Discovery",
+   desc:"An amateur astronomer who found 2I/Borisov on 30 Aug 2019 with a telescope he built himself." }
 ];
+/* Sources, numbered in the order listed. Each news card cites one or more. */
+const SOURCES=[
+ {id:"s-jpl3i", t:"JPL Small-Body Database orbit for 3I/ATLAS (C/2025 N1), 2026 solution, data arc 15 May 2025 – 19 Feb 2026", p:"as tabulated by Johnston's Archive, updated 20 Sep 2026", u:"https://johnstonsarchive.net/astro/3I_atlas.html"},
+ {id:"s-3i", t:"3I/ATLAS: discovery, Earth and Jupiter approaches", p:"Wikipedia summary of JPL and MPC data, read 20 Dec 2026", u:"https://en.wikipedia.org/wiki/3I/ATLAS"},
+ {id:"s-nucleus", t:"Bolin, Delbo et al., JWST/MIRI thermal model of the 3I/ATLAS nucleus", p:"MNRAS, 10 Nov 2026 (doi:10.1093/mnras/stag2142), reported by Sci.News, 2 Dec 2026", u:"https://www.sci.news/astronomy/interstellar-comet-3i-atlas-dark-nucleus-15234.html"},
+ {id:"s-trigo", t:"Trigo-Rodríguez, Gritsevich & Blum, “Spectrophotometric observations of interstellar comet 3I/ATLAS”", p:"Frontiers in Astronomy and Space Sciences, 10 Dec 2026", u:"https://www.frontiersin.org/journals/astronomy-and-space-sciences/articles/10.3389/fspas.2026.1908441/full"},
+ {id:"s-weave", t:"WEAVE on the William Herschel Telescope: ion tail of 3I/ATLAS is N₂-rich", p:"Isaac Newton Group press release, 7 Sep 2026; MNRAS", u:"https://www.ing.iac.es/PR/press/3IAtlas.html"},
+ {id:"s-ras", t:"“Secrets of interstellar comet 3I/ATLAS revealed”", p:"Royal Astronomical Society, 8 Sep 2026", u:"https://ras.ac.uk/news-and-press/research-highlights/secrets-interstellar-comet-3iatlas-revealed"},
+ {id:"s-eso", t:"“Older than the Sun: new clues to the origin of interstellar comet 3I/ATLAS” (VLT/UVES; Nature Astronomy)", p:"ESO press release eso2608, 6 Jul 2026", u:"https://eso.org/public/news/eso2608/"},
+ {id:"s-webb", t:"“NASA's Webb finds clues to ancient, distant origin of comet 3I/ATLAS”", p:"NASA, 22 Jun 2026", u:"https://science.nasa.gov/missions/webb/nasas-webb-finds-clues-to-ancient-distant-origin-of-comet-3i-atlas/"},
+ {id:"s-biver", t:"Biver et al., “Perihelion observations of interstellar comet 3I/ATLAS with the IRAM 30-m telescope”", p:"Astronomy & Astrophysics 708, L16 (Apr 2026)", u:"https://www.aanda.org/articles/aa/full_html/2026/04/aa59316-26/aa59316-26.html"},
+ {id:"s-alma", t:"“ALMA detects extremely abundant alcohol in interstellar comet 3I/ATLAS”", p:"ALMA Observatory, 9 Mar 2026", u:"https://www.almaobservatory.org/en/audiences/alma-detects-extremely-abundant-alcohol-in-interstellar-comet-3i-atlas/"},
+ {id:"s-juice", t:"“Five things Juice has revealed about comet 3I/ATLAS”", p:"ESA, 2 Apr 2026", u:"https://www.esa.int/Science_Exploration/Space_Science/Comet_3I_ATLAS_frequently_asked_questions"},
+ {id:"s-hubble", t:"“As NASA missions study interstellar comet, Hubble makes size estimate”", p:"NASA, Aug 2025", u:"https://science.nasa.gov/missions/hubble/as-nasa-missions-study-interstellar-comet-hubble-makes-size-estimate/"},
+ {id:"s-rubin3i", t:"Chandler, Bernardinelli, Jurić et al., “Rubin Observatory observations of interstellar comet 3I/ATLAS”", p:"arXiv:2507.13409 (Jul 2025)", u:"https://arxiv.org/abs/2507.13409"},
+ {id:"s-rubin-start", t:"“Rubin Observatory begins capturing the greatest cosmic movie ever made”", p:"Rubin Observatory, 30 Jun 2026 (survey start 29 Jun 2026)", u:"https://rubinobservatory.org/"},
+ {id:"s-bnl", t:"“Rubin Observatory launches real-time discovery machine for monitoring the night sky”", p:"Brookhaven National Laboratory, 18 Mar 2026", u:""},
+ {id:"s-forum", t:"“Potential interstellar visitor found in April–May 2026 LSST data” and replies", p:"Rubin Community forum, 9–13 Jun 2026", u:"https://community.lsst.org/t/potential-interstellar-visitor-found-in-april-may-2026-lsst-data/12113"},
+ {id:"s-dorsey", t:"Dorsey, Hopkins, Bannister et al., “The visibility of the Ōtautahi–Oxford interstellar object population model in LSST”", p:"arXiv:2502.16741 (2025): 6–51 objects over the 10-year survey", u:"https://arxiv.org/abs/2502.16741"},
+ {id:"s-hoover", t:"Hoover et al. (2022), LSST interstellar object detection rates: 0.9–1.9 a year, as lower limits", p:"The Planetary Science Journal, 2022", u:""},
+ {id:"s-1i", t:"1I/ʻOumuamua: orbit, discovery and size", p:"Wikipedia summary of JPL SBDB and discovery papers", u:"https://en.wikipedia.org/wiki/%CA%BBOumuamua"},
+ {id:"s-micheli", t:"Micheli et al., “Non-gravitational acceleration in the trajectory of 1I/2017 U1 (ʻOumuamua)”", p:"Nature 559 (27 Jun 2018)", u:"https://www.nature.com/articles/s41586-018-0254-4"},
+ {id:"s-bergner", t:"Bergner & Seligman, “Acceleration of 1I/ʻOumuamua from radiolytically produced H₂ in H₂O ice”", p:"Nature 615 (22 Mar 2023)", u:"https://www.nature.com/articles/s41586-022-05687-w"},
+ {id:"s-2i", t:"2I/Borisov: discovery, CO-rich coma, March 2020 outburst, last observations Sep 2020", p:"Wikipedia summary of JPL SBDB and Hubble/ALMA papers, read 20 Dec 2026", u:"https://en.wikipedia.org/wiki/2I/Borisov"},
+ {id:"s-cneos", t:"Interstellar object candidates (CNEOS 2014-01-08 and 2017-03-09)", p:"Wikipedia, “Interstellar object”, read 20 Dec 2026", u:"https://en.wikipedia.org/wiki/Interstellar_object"}
+];
+const SRC_N=Object.fromEntries(SOURCES.map((x,i)=>[x.id,i+1]));
 const NEWS=[
- { d:"2026-09-30", obj:"3I", t:"Five ion species identified in the departing tail", b:"WEAVE spectroscopy on the 4.2 m William Herschel Telescope resolves five distinct ion families in the coma — among the last detailed spectra obtainable as the comet fades past 11 AU." },
- { d:"2026-09-24", obj:"3I", t:"Comprehensive orbital and physical update released", b:"Teams publish a combined solution as 3I/ATLAS passes roughly 1.77 billion km from Earth, now outbound beyond Saturn's orbit and dimming past magnitude 22." },
- { d:"2026-09-10", obj:"3I", t:"MNRAS: formed in the cold outskirts of its home system", b:"Spectra of shed material indicate the comet condensed in extremely cold conditions in the far reaches of another star system — the first such reconstruction for an interstellar object." },
- { d:"2026-09-09", obj:"3I", t:"ALMA finds an exceptionally high methanol ratio", b:"Atacama Compact Array mapping shows a remarkably high CH₃OH/HCN production ratio and distinct outgassing behaviour, unlike comets formed in our own system." },
- { d:"2026-09-11", obj:"3I", t:"EPSC reviews the 25-spacecraft campaign", b:"The planetary science congress in The Hague closes with six dedicated JUICE sessions and a lessons-learned review of the largest coordinated observation campaign ever mounted for a transient visitor." },
- { d:"2026-07-06", obj:"3I", t:"ESO's VLT: older than the Sun", b:"Isotopic ratios measured at the Very Large Telescope fall entirely outside the Solar System range. Kinematic modelling places the probable age between 3 and 11 billion years — more than twice the Sun's 4.6." },
- { d:"2026-06-15", obj:"3I", t:"Nature: water unlike anything in our solar system", b:"JWST/NIRSpec measures a water D/H ratio of 0.98 ± 0.06% — over ten times any known Solar System comet — implying ice that formed below about 30 K and never thermally reset." },
- { d:"2026-03-16", obj:"3I", t:"3I/ATLAS makes its Jupiter approach", b:"Passing ~0.36 AU from Jupiter — just outside the Hill sphere — on its outbound leg, exactly as the non-gravitational-acceleration models predicted." },
- { d:"2025-10-29", obj:"3I", t:"3I/ATLAS reaches perihelion", b:"Closest approach to the Sun at 1.357 AU, moving 68 km/s — the fastest solar-system flyby ever recorded for a natural object." },
- { d:"2025-08-06", obj:"3I", t:"Hubble constrains the nucleus", b:"HST imaging bounds the nucleus below ~5.6 km and reveals a CO₂-rich coma; isotopic work suggests the object may predate the solar system." },
- { d:"2025-07-01", obj:"3I", t:"Third interstellar object discovered", b:"ATLAS Chile flags A11pl3Z; within days the orbit is confirmed strongly hyperbolic (e ≈ 6.14) and the object is designated 3I/ATLAS." },
- { d:"2020-08-06", obj:"2I", t:"Final observations of 2I/Borisov", b:"Last ground-based astrometry as Borisov fades beyond reach, closing an 11-month observation window." },
- { d:"2019-08-30", obj:"2I", t:"Amateur astronomer discovers 2I/Borisov", b:"Gennadiy Borisov spots the first unambiguous interstellar comet with a self-built 0.65 m telescope in Crimea." },
- { d:"2017-10-19", obj:"1I", t:"First interstellar object detected", b:"Pan-STARRS finds a fast-moving object; within two weeks its e = 1.2 orbit confirms an origin beyond the solar system." }
-];
+ { d:"2026-12-10", obj:"3I", t:"Its colour matches primitive meteorites", b:"The closest spectral match is a carbon-rich CR chondrite, though the authors call it imperfect. The surface may reflect under 5% of sunlight.", s:["s-trigo"] },
+ { d:"2026-11-10", obj:"3I", t:"Webb sizes a dark nucleus", b:"A thermal model from JWST/MIRI data puts the nucleus at about 2.2 km across, with an albedo near 0.05.", s:["s-nucleus"] },
+ { d:"2026-09-08", obj:"3I", t:"Born in the deep freeze", b:"WEAVE identified five ions at once in the tail. Its nitrogen-to-CO ratio points to formation below about −240 °C, far from its star.", s:["s-weave","s-ras"] },
+ { d:"2026-07-06", obj:"3I", t:"Older than the Sun", b:"VLT/UVES found unusually high carbon and nitrogen isotope ratios, pointing to an old, metal-poor parent star. Combined evidence puts it at more than twice the Sun's age.", s:["s-eso"] },
+ { d:"2026-06-29", obj:"R", t:"Rubin begins its 10-year survey", b:"The survey expected to multiply interstellar discoveries starts nightly operations in Chile.", s:["s-rubin-start"] },
+ { d:"2026-06-22", obj:"3I", t:"Webb: water with ~30× more deuterium", b:"NIRSpec found about 30 times more deuterium than in our comets, and little carbon-13. It may have formed 10–12 billion years ago.", s:["s-webb"] },
+ { d:"2026-06-09", obj:"R", t:"First Rubin-data candidate is withdrawn", b:"A possible interstellar orbit from early alerts was withdrawn after experts found too few nights and mismatched detections.", s:["s-forum"] },
+ { d:"2026-04-17", obj:"3I", t:"Methanol-rich at perihelion", b:"IRAM 30-m measured methanol at 5.1% of water, while hydrogen cyanide was only about 0.06%.", s:["s-biver"] },
+ { d:"2026-04-02", obj:"3I", t:"Juice results released", b:"ESA's Jupiter probe measured about 2,000 kg of water vapour a second, with gas reaching over 5 million km.", s:["s-juice"] },
+ { d:"2026-03-16", obj:"3I", t:"Closest approach to Jupiter", b:"0.358 AU (53.6 million km) on the way out.", s:["s-3i"] },
+ { d:"2026-03-09", obj:"3I", t:"ALMA: extremely abundant alcohol", b:"Methanol-to-HCN ratios of about 70 and 120 put it among the most methanol-rich comets studied.", s:["s-alma"] },
+ { d:"2026-02-24", obj:"R", t:"Rubin's alert stream goes live", b:"800,000 alerts on the first night, each sent within about two minutes.", s:["s-bnl"] },
+ { d:"2025-12-19", obj:"3I", t:"Closest approach to Earth", b:"1.80 AU, never a hazard.", s:["s-3i"] },
+ { d:"2025-10-29", obj:"3I", t:"Perihelion", b:"Closest to the Sun at 1.36 AU, moving about 68 km/s.", s:["s-jpl3i"] },
+ { d:"2025-08-07", obj:"3I", t:"Hubble limits the nucleus size", b:"Hubble images cap the nucleus at 5.6 km across, and likely far smaller.", s:["s-hubble"] },
+ { d:"2025-07-01", obj:"3I", t:"Third interstellar object discovered", b:"ATLAS in Chile finds a comet on a strongly hyperbolic orbit (e ≈ 6.1). Rubin later finds it in its own images from 21 Jun.", s:["s-3i","s-rubin3i"] },
+ { d:"2020-09-15", label:"Sep 2020", obj:"2I", t:"Last observations of 2I/Borisov", b:"Borisov fades out of reach nine months after perihelion.", s:["s-2i"] },
+ { d:"2020-03-30", obj:"2I", t:"Borisov's outburst", b:"A large outburst ejected about 0.1% of the nucleus mass. It did not break up.", s:["s-2i"] },
+ { d:"2019-08-30", obj:"2I", t:"An amateur finds the first interstellar comet", b:"Gennadiy Borisov spots it with a 0.65 m telescope he built himself.", s:["s-2i"] },
+ { d:"2018-06-27", obj:"1I", t:"ʻOumuamua was accelerating", b:"A small non-gravitational push is found in its outbound path.", s:["s-micheli"] },
+ { d:"2017-10-19", obj:"1I", t:"First interstellar object detected", b:"Pan-STARRS finds a fast-moving object whose orbit soon proves open (e ≈ 1.2).", s:["s-1i"] }
+].sort((a,b)=>b.d.localeCompare(a.d));
 
 const state={ selected:null, galactic:false, candOpen:false, view:"dash" };
 const $=s=>document.querySelector(s);
@@ -452,7 +553,7 @@ function trueAnomAt(o,t){
   const H=solveH(M,o.e);
   return 2*Math.atan(Math.sqrt((o.e+1)/(o.e-1))*Math.tanh(H/2));
 }
-function eclToThree(X,Y,Z){ return new THREE.Vector3(X*AU,Z*AU,-Y*AU); }
+function eclToThree(X,Y,Z){ return (typeof THREE!=="undefined")?new THREE.Vector3(X*AU,Z*AU,-Y*AU):{x:X*AU,y:Z*AU,z:-Y*AU}; }
 function orbitPoint(o,theta){
   const p=o.q*(1+o.e), r=p/(1+o.e*Math.cos(theta));
   const xpf=r*Math.cos(theta), ypf=r*Math.sin(theta);
@@ -501,7 +602,9 @@ function planetPosAt(p,t){
 }
 const planetPos=p=>planetPosAt(p,NOW_JD);
 const sunDist=o=>orbitPoint(o,trueAnomAt(o,NOW_JD)).r;
-const statusOf=o=>o.lastObs?"Departed — outbound":(NOW_JD>jd(new Date(o.tp+"T00:00:00Z"))?"Outbound — post-perihelion":"Inbound — pre-perihelion");
+/* Speed today from vis-viva: v² = μ(2/r − 1/a), with a < 0 for a hyperbola. 1 AU/day = 1731.457 km/s. */
+const speedNow=o=>{const r=sunDist(o),a=o.q/(1-o.e);return Math.sqrt(MU*(2/r-1/a))*1731.457;};
+const statusOf=o=>o.lastObs?"Departed — too faint to see":(NOW_JD>jd(new Date(o.tp+"T00:00:00Z"))?"Outbound — post-perihelion":"Inbound — pre-perihelion");
 
 /* ============ HERO ============ */
 /* Which solar-system landmark has it passed? Computed, not hardcoded, so the
@@ -529,20 +632,21 @@ function renderHero(){
   const o=active[0], r=sunDist(o);
   box.innerHTML=
    `<div class="hero-lead">
-      <span class="hero-tag"><span class="dot live"></span>Now tracking</span>
+      <span class="hero-tag"><span class="dot live"></span>Still leaving us</span>
       <span class="hero-name" style="color:${o.hex}">${o.name}</span>
       <div class="hero-au-wrap">
         <span class="hero-au">${r.toFixed(2)}<small> AU</small></span>
-        <span class="hero-au-l">from the Sun · computed live</span>
+        <span class="hero-au-l">from the Sun today · computed from its JPL orbit</span>
       </div>
       <div class="hero-facts">
         <span><b>${statusOf(o).split(" — ")[0]}</b> since perihelion ${o.tp}</span>
-        <span>v∞ <b>${o.vinf.toFixed(0)} km/s</b> — ${velAnchor(o.vinf)}</span>
+        <span>moving <b>${speedNow(o).toFixed(0)} km/s</b>: ${velAnchor(speedNow(o))}</span>
         <span>${landmark(r)}</span>
       </div>
     </div>
     <div class="hero-dep" aria-label="Departed objects">
       ${departed.map(d=>`<span class="chip"><span class="sw" style="background:${d.hex}"></span>${d.name.split("/")[1]||d.name} · ${sunDist(d).toFixed(0)} AU out</span>`).join("")}
+      <span class="chip">No 4I confirmed as of 20 Dec 2026</span>
     </div>`;
 }
 
@@ -560,7 +664,7 @@ function renderCatalog(){
   const active=ISO.filter(o=>!o.lastObs), departed=ISO.filter(o=>o.lastObs);
   const rule=html=>{const d=document.createElement("div");d.className="rule";d.innerHTML=html;return d;};
   if(active.length){
-    box.appendChild(rule(`<span class="live-tag"><span class="dot live"></span>Active · ${active.length}</span>`));
+    box.appendChild(rule(`<span class="live-tag"><span class="dot live"></span>Outbound · ${active.length}</span>`));
     active.forEach(o=>box.appendChild(isoCard(o)));
   }
   box.appendChild(rule(`Departed · ${departed.length}`));
@@ -572,10 +676,10 @@ function renderCatalog(){
   box.appendChild(cr);
   if(state.candOpen)CAND.forEach(c=>{
     const el=document.createElement("article");el.className="card card-cand";
-    el.innerHTML=`<div class="cand-row"><span class="cand-name">${c.name} <span class="cand-alias">${c.alias}</span></span><span class="cand-v">${fmtV(c.vel)}</span></div><div class="cand-note">${c.event} · ${c.year} · unconfirmed</div>`;
+    el.innerHTML=`<div class="cand-row"><span class="cand-name">${c.name} <span class="cand-alias">${c.alias}</span></span><span class="cand-v">${c.vel.toFixed(0)} km/s</span></div><div class="cand-note">${c.event} · ${c.year} · unconfirmed</div><div class="cand-note">${c.note}${cite("s-cneos")}</div>`;
     box.appendChild(el);
   });
-  $("#watch-count").textContent=(ISO.length+CAND.length)+" tracked";
+  $("#watch-count").textContent=ISO.length+" confirmed · "+CAND.length+" candidates";
 }
 function mtr(k,v){return `<div class="metric"><span class="m-k">${k}</span><span class="m-v">${v}</span></div>`;}
 
@@ -621,11 +725,11 @@ function isoCard(o){
    `<div class="card-top"><span class="card-name">${o.name}</span>
       <span class="card-right"><span class="card-tag">${o.cls.split(" / ")[0]}</span><span class="xcue">›</span></span></div>
     <div class="card-sub">${o.desig} · discovered ${o.year}</div>
-    <div class="metrics">${mtr("Speed",fmtV(o.vinf))+mtr("Sun distance",sunDist(o).toFixed(1)+" AU")}</div>
-    <div class="traits">${o.traits}</div>
+    <div class="metrics">${mtr("Speed today",speedNow(o).toFixed(0)+" km/s")+mtr("Sun distance",sunDist(o).toFixed(1)+" AU")}</div>
+    <div class="traits">${o.traits}${cite(...o.src)}</div>
     <div class="card-expert">
       ${eccExplainer(o)}
-      <div class="metrics">${mtr("Eccentricity",fmtE(o.e))+mtr("v∞",fmtV(o.vinf))+mtr("Perihelion q",fmtA(o.q))+mtr("Inclination",o.inc.toFixed(2)+"°")}</div>
+      <div class="metrics">${mtr("Eccentricity",fmtE(o.e))+mtr("v∞ (far from Sun)",o.vinf.toFixed(1)+" km/s")+mtr("Perihelion q",fmtA(o.q))+mtr("Inclination",o.inc.toFixed(2)+"°")}</div>
       <dl class="ephem">
         <dt>Node Ω</dt><dd>${o.Om.toFixed(2)}°</dd><dt>Arg. peri ω</dt><dd>${o.w.toFixed(2)}°</dd>
         <dt>Perihelion date</dt><dd>${o.tp}</dd><dt>Discovery</dt><dd>${o.disc}</dd>
@@ -648,28 +752,48 @@ function renderTable(){
    CAND.map(c=>`<tr style="--obj:#7c7c8c"><td><span class="oname">${c.name}</span><br><span class="sub">${c.alias} · bolide</span></td>
      <td colspan="6" style="color:var(--dim)">no closed orbit — atmospheric impact ${c.year}</td>
      <td>${c.vel.toFixed(1)}</td><td>—</td><td>Candidate — disputed</td></tr>`).join("");
-  $("#data-note").innerHTML=`Elements are JPL orbital solutions (heliocentric ecliptic J2000). "r now" and map positions are computed from these elements for today's date via the hyperbolic Kepler equation. Live refresh from <a href="https://ssd-api.jpl.nasa.gov/doc/horizons.html">JPL Horizons</a> requires a CORS proxy — set <span style="color:var(--text)">CONFIG.PROXY_BASE</span>.`;
+  $("#data-note").innerHTML=`Elements are JPL Small-Body Database solutions (heliocentric ecliptic J2000); 3I uses JPL's 2026 solution, fitted to observations from 15 May 2025 to 19 Feb 2026${cite("s-jpl3i")}. "r now" and map positions are computed in your browser for today with the two-body hyperbolic Kepler equation. Outgassing and planetary pulls are left out, so distant positions are approximate. Check current data at <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html" target="_blank" rel="noopener">JPL's Small-Body Database</a> and the <a href="https://minorplanetcenter.net/" target="_blank" rel="noopener">Minor Planet Center</a>.`;
 }
 
 /* ============ NEWS TAB ============ */
+function cite(...ids){return ` <sup class="cite">`+ids.filter(id=>SRC_N[id]).map(id=>`<a href="#src-${id}" data-src="${id}">[${SRC_N[id]}]</a>`).join("")+`</sup>`;}
+function srcLine(ids){
+  return ids.map(id=>{const x=SOURCES.find(z=>z.id===id);if(!x)return"";const n=SRC_N[id];
+    const label=x.p.split(",")[0];
+    return x.u?`<a href="${x.u}" target="_blank" rel="noopener">[${n}] ${label}</a>`:`[${n}] ${label}`;}).join(" · ");
+}
+function fmtDate(d){const t=new Date(d+"T00:00:00Z");return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});}
 function renderNews(){
   const box=$("#news-list");
-  const hex=id=>{const o=ISO.find(x=>x.id===id);return o?o.hex:"#7c7c8c";};
+  const hex=id=>{const o=ISO.find(x=>x.id===id);return o?o.hex:"#7fd4ff";};
   box.innerHTML=
-   `<div class="watchbox"><span class="dot ${CONFIG.PROXY_BASE?'sync-anim':'err'}"></span>
-     <div><div class="wb-t">Arrival watch — no new candidates under review</div>
-     <div class="wb-s">${CONFIG.PROXY_BASE?"Polling the Minor Planet Center for new high-eccentricity designations…":"MPC polling offline — CORS proxy required (CONFIG.PROXY_BASE). Showing mission log only."}</div></div></div>`+
-   NEWS.map(n=>`<article class="news"><div class="news-date">${n.d}</div>
+   `<div class="watchbox"><span class="dot ok"></span>
+     <div><div class="wb-t">Arrival watch: no fourth interstellar object confirmed as of 20 Dec 2026</div>
+     <div class="wb-s">Rubin is in the first year of its 10-year survey. Published estimates expect it to find about 1 to 5 a year.${cite("s-dorsey","s-hoover")}</div></div></div>`+
+   NEWS.map(n=>`<article class="news"><div class="news-date">${n.label||fmtDate(n.d)} · ${n.obj==="R"?"Rubin":n.obj}</div>
      <div class="news-t"><span class="news-obj" style="background:${hex(n.obj)}"></span>${n.t}</div>
-     <div class="news-b">${n.b}</div></article>`).join("");
+     <div class="news-b">${n.b}</div>
+     <div class="news-src">Source: ${srcLine(n.s)}</div></article>`).join("");
 }
+
+/* ============ SOURCES TAB ============ */
+function renderSources(){
+  $("#sources").innerHTML=`<div class="method"><h2 class="src-h">How this page works</h2>
+    <div class="mcard"><b>Computed in your browser</b>Distances, speeds and map positions are worked out for today from each object's published orbit (two-body hyperbolic Kepler equation, solved by Newton's method). Planets use approximate circular orbits.</div>
+    <div class="mcard"><b>Checked by hand</b>News, Rubin figures and rate estimates were checked against the sources on 20 Dec 2026. They are not a live feed, so a new object appears only when the page is updated.</div>
+    <div class="mcard"><b>Rules</b>Primary sources first: JPL, the Minor Planet Center, NASA, ESA, ESO, Rubin and the papers. Unconfirmed claims are labelled as candidates.</div>
+    </div>
+    <div><h2 class="src-h">Sources</h2><ol class="src-list">${SOURCES.map(x=>`<li id="src-${x.id}">${x.u?`<a href="${x.u}" target="_blank" rel="noopener">${x.t}</a>`:x.t}<br><span class="pub">${x.p}</span></li>`).join("")}</ol></div>
+    <div class="src-foot">Interstellar Object Tracker · 3D map built with Three.js · content checked 20 Dec 2026</div>`;
+}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-src]");if(!a)return;e.preventDefault();setView("sources");const li=document.getElementById("src-"+a.dataset.src);if(li){li.scrollIntoView({block:"center"});li.animate&&li.animate([{background:"rgba(127,212,255,.18)"},{background:"transparent"}],{duration:1600});}});
 
 /* ============ CHART ============ */
 function renderChart(){
   const stage=$("#chart"); stage.innerHTML="";
   const now=new Date(), NOWY=now.getUTCFullYear()+(now.getTime()-Date.UTC(now.getUTCFullYear(),0,1))/(365.25*86400000);
   const yOf=s=>{const d=new Date(s+"T00:00:00Z");return d.getUTCFullYear()+(d.getTime()-Date.UTC(d.getUTCFullYear(),0,1))/(365.25*86400000);};
-  const rows=ISO.map(o=>({id:o.id,label:o.name,color:o.hex,start:yOf(o.disc),end:o.lastObs?yOf(o.lastObs):NOWY+0.35,ongoing:!o.lastObs})).reverse();
+  const rows=ISO.map(o=>({id:o.id,label:o.name,color:o.hex,start:yOf(o.disc),end:o.lastObs?yOf(o.lastObs):NOWY,ongoing:!o.lastObs})).reverse();
   const cands=CAND.map(c=>({label:c.alias,yr:c.year+0.05}));
   const discYears=ISO.map(o=>yOf(o.disc));
   const span=Math.max(...discYears)-Math.min(...discYears);
@@ -678,7 +802,7 @@ function renderChart(){
   /* Two aligned tracks on one time axis:
      top — observation-window Gantt (what happened);
      bottom — discovery rate with ITS OWN labeled axis (what's expected). */
-  const W=760,H=236,P={t:8,r:16,b:20,l:96};
+  const W=Math.round(Math.max(440,Math.min(760,(stage.clientWidth||760)-32))),H=W<600?280:236,P={t:8,r:16,b:20,l:W<600?84:96};
   const x0=2013.5,x1=2031,pw=W-P.l-P.r;
   const ganttH=112, trackGap=26;
   const rate0=P.t+ganttH+trackGap, rateH=H-P.b-rate0;
@@ -724,23 +848,23 @@ function renderChart(){
 
   /* — track 2: discovery rate, fully labeled — */
   add("text",{class:"eral",x:P.l,y:rate0-8,fill:"#a3a3b2"},"DISCOVERY RATE — confirmed ISOs per year");
-  const RMAX=10,rateY=r=>rate0+rateH-(r/RMAX)*rateH;
-  [0,5,10].forEach(r=>{
+  const RMAX=6,rateY=r=>rate0+rateH-(r/RMAX)*rateH;
+  [0,3,6].forEach(r=>{
     add("line",{x1:P.l-4,y1:rateY(r),x2:W-P.r,y2:rateY(r),stroke:"#20202b","stroke-dasharray":r?"2 4":"none"});
     add("text",{class:"ratetk",x:P.l-8,y:rateY(r)+3,"text-anchor":"end"},r);
   });
   // historic: measured rate ≈0.4/yr (3 discoveries over ~8 yr)
   add("path",{d:`M${X(x0)},${rateY(.4)} L${X(NOWY)},${rateY(.4)}`,fill:"none",stroke:"#7fd4ff",opacity:.6,"stroke-width":1.6});
   add("text",{class:"ratetk",x:X(2016.4),y:rateY(.4)-5,fill:"#7fd4ff"},"measured ≈0.4/yr");
-  // projected: 1–10/yr band with central estimate
-  const est=top=>r=>r<=NOWY?0.4:0.4+((r-NOWY)/(x1-NOWY))*(top-0.4);
-  const mid=est(4),hi=est(10),lo=est(1);
+  // published estimates: Dorsey et al. 2025 ≈0.6–5.1/yr; Hoover et al. 2022 0.9–1.9/yr (lower limits)
+  const est=top=>r=>r<=NOWY?0.4:0.4+Math.min(1,(r-NOWY)/1.5)*(top-0.4);
+  const mid=est(1.9),hi=est(5.1),lo=est(0.6);
   let band="M";for(let yr=NOWY;yr<=x1;yr+=.5)band+=(band.length>1?"L":"")+X(yr).toFixed(1)+","+rateY(hi(yr)).toFixed(1)+" ";
   for(let yr=x1;yr>=NOWY;yr-=.5)band+="L"+X(yr).toFixed(1)+","+rateY(lo(yr)).toFixed(1)+" ";
   add("path",{d:band+"Z",fill:"#7fd4ff",opacity:.09});
   let dmid="";for(let yr=NOWY;yr<=x1+.001;yr+=.5)dmid+=(dmid?"L":"M")+X(yr).toFixed(1)+","+rateY(mid(yr)).toFixed(1);
   add("path",{d:dmid,fill:"none",stroke:"#7fd4ff",opacity:.9,"stroke-width":1.6,"stroke-dasharray":"5 3"});
-  add("text",{class:"ratetk",x:X(x1)-4,y:rateY(hi(x1))+10,"text-anchor":"end",fill:"#7fd4ff"},"projected 1–10/yr");
+  add("text",{class:"ratetk",x:X(x1)-4,y:rateY(hi(x1))-4,"text-anchor":"end",fill:"#7fd4ff"},"published estimates ~0.6–5/yr");
 
   // "now" line spans both tracks
   add("line",{class:"nowl",x1:X(NOWY),y1:P.t-2,x2:X(NOWY),y2:H-P.b});
@@ -748,7 +872,7 @@ function renderChart(){
   stage.appendChild(svg);
   stage.insertAdjacentHTML("beforeend",`<div class="chart-stats">
     <div class="cstat"><span class="cstat-v">1 / ~${cadence} yr</span><span class="cstat-l">Historic cadence · ${ISO.length} in ${Math.round(span)} yr</span></div>
-    <div class="cstat"><span class="cstat-v accent">1–10 / yr</span><span class="cstat-l">Rubin-era projection</span></div>
+    <div class="cstat"><span class="cstat-v accent">~1–5 / yr</span><span class="cstat-l">Rubin-era estimates${cite("s-dorsey","s-hoover")}</span></div>
   </div>`);
 }
 
@@ -778,7 +902,7 @@ function select(id){
     if(c.dataset.id)c.setAttribute("aria-expanded",String(on));
   });
   Map3D.stopFlyby();
-  $("#flyby-btn").hidden=!state.selected;
+  $("#flyby-btn").hidden=!state.selected||window.MAP2D===true;
   updateReadout();Map3D.highlight(state.selected);
   syncChartSelection();
 }
@@ -799,7 +923,7 @@ function syncChartSelection(){
 function updateReadout(){
   const box=$("#readout"),o=ISO.find(x=>x.id===state.selected);
   if(!o){box.innerHTML='<span class="ro-hint">Select an object to track its arc</span>';return;}
-  let rows=[["Speed",fmtV(o.vinf)],["Type",o.cls.split(" / ")[0]],["Status",statusOf(o)],["Sun distance",sunDist(o).toFixed(2)+" AU"]];
+  let rows=[["Speed today",speedNow(o).toFixed(1)+" km/s"],["v∞",o.vinf.toFixed(1)+" km/s"],["Type",o.cls.split(" / ")[0]],["Status",statusOf(o)],["Sun distance",sunDist(o).toFixed(2)+" AU"]];
   if(state.galactic){
     rows.push(["Arrived from",o.origin]);
     if(o.galOut){rows.push(["vs center",o.galOut]);rows.push(["vs plane",o.galUp]);rows.push(["Departing",o.dep]);}
@@ -818,6 +942,7 @@ function renderLegend(){
     box.innerHTML+=`<div class="lg"><svg width="24" height="10"><rect x="0" y="1" width="24" height="8" fill="#5b57a8" opacity=".5"/></svg>Galactic plane</div>`+
       `<div class="lg"><svg width="24" height="8"><line x1="0" y1="4" x2="19" y2="4" stroke="#8f8ae0" stroke-width="2"/><path d="M17,1 L24,4 L17,7 Z" fill="#a9a4f0"/></svg>To galactic center</div>`;
   }
+  const m=$("#legend-m");if(m)m.innerHTML=box.innerHTML;
 }
 function toggleGalactic(){
   state.galactic=!state.galactic;
@@ -829,7 +954,7 @@ function toggleGalactic(){
 const Map3D=(()=>{
   let renderer,scene,camera,canvas,stage,galGroup,stars;
   const arcs=[];
-  const cam={theta:-0.9,phi:1.0,radius:210,target:new THREE.Vector3(0,0,0)};
+  const cam={theta:-0.9,phi:1.0,radius:210,target:(typeof THREE!=="undefined")?new THREE.Vector3(0,0,0):null};
   const pointers=new Map();let lastPinch=null;
 
   function makeLabel(text,color,size){
@@ -1311,15 +1436,41 @@ async function syncLive(){
     setSync("ok","live · Horizons "+new Date().toISOString().slice(11,16)+" UTC");
   }catch(err){
     console.warn("[live] falling back to cached elements:",err.message);
-    setSync("err","cached elements · proxy required for live");
+    setSync("ok","Orbits from JPL · checked 20 Dec 2026");
   }
 }
 function setSync(dot,txt){$("#sync-dot").className="dot "+dot;$("#sync-txt").textContent=txt;}
 
+/* ============ 2D FALLBACK (no WebGL, or Three.js failed to load) ============
+   Top-down view of the ecliptic, from the same orbital elements. */
+function eclXY(o,th){
+  const p=o.q*(1+o.e), r=p/(1+o.e*Math.cos(th)), xp=r*Math.cos(th), yp=r*Math.sin(th);
+  const cO=Math.cos(o.Om*D2R),sO=Math.sin(o.Om*D2R),ci=Math.cos(o.inc*D2R),cw=Math.cos(o.w*D2R),sw=Math.sin(o.w*D2R);
+  return {x:(cO*cw-sO*sw*ci)*xp+(-cO*sw-sO*cw*ci)*yp, y:(sO*cw+cO*sw*ci)*xp+(-sO*sw+cO*cw*ci)*yp, r};
+}
+function renderFallback(){
+  const box=$("#map-fallback"); if(!box)return;
+  const S=400,c=S/2,R=17,k=(c-14)/R,P=(x,y)=>`${(c+x*k).toFixed(1)},${(c-y*k).toFixed(1)}`;
+  let g=`<rect width="${S}" height="${S}" fill="transparent"/>`;
+  [5,10,15].forEach(a=>{g+=`<circle cx="${c}" cy="${c}" r="${a*k}" fill="none" stroke="#33394a" stroke-dasharray="2 4"/><text x="${c+a*k*0.707+3}" y="${c-a*k*0.707}" fill="#8a8a9a" font-size="9" font-family="JetBrains Mono,monospace">${a} AU</text>`;});
+  PLANETS.forEach(p=>{g+=`<circle cx="${c}" cy="${c}" r="${p.au*k}" fill="none" stroke="#2a2a36"/>`;});
+  g+=`<circle cx="${c}" cy="${c}" r="4" fill="#ffe08a"/>`;
+  ISO.forEach(o=>{
+    const lim=Math.acos(-1/o.e)-0.02; let d="";
+    for(let i=0;i<=300;i++){const th=-lim+2*lim*i/300,q=eclXY(o,th);if(q.r>R*1.5)continue;d+=(d?"L":"M")+P(q.x,q.y);}
+    const now=eclXY(o,trueAnomAt(o,NOW_JD));
+    g+=`<path d="${d}" fill="none" stroke="${o.hex}" stroke-width="1.8" opacity=".9"/>`;
+    if(now.r<R){g+=`<circle cx="${P(now.x,now.y).split(",")[0]}" cy="${P(now.x,now.y).split(",")[1]}" r="4.5" fill="${o.hex}" stroke="#0d0d12" stroke-width="1.5"/><text x="${c+now.x*k+8}" y="${c-now.y*k+4}" fill="${o.hex}" font-size="11" font-family="JetBrains Mono,monospace">${o.id} today</text>`;}
+  });
+  box.innerHTML=`<svg viewBox="0 0 ${S} ${S}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down map of the three interstellar objects' paths through the inner solar system">${g}</svg><div class="fb-note">2D view · your browser can't show the 3D map</div>`;
+  window.MAP2D=true; box.classList.add("on"); box.removeAttribute("aria-hidden");
+  ["#map-hint","#touch-hint","#galactic-toggle","#recenter-btn"].forEach(s=>{const n=$(s);if(n)n.style.display="none";});
+}
+
 /* ============ INIT ============ */
 function startClock(){const t=()=>$("#s-clock").textContent=new Date().toISOString().slice(11,19);t();setInterval(t,1000);}
 function init(){
-  renderHero();renderCatalog();renderChart();renderInstruments();renderLegend();renderTable();renderNews();updateReadout();
+  renderHero();renderCatalog();renderChart();renderInstruments();renderLegend();renderTable();renderNews();renderSources();updateReadout();
   document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view)));
   $("#galactic-toggle").addEventListener("click",toggleGalactic);
   $("#flyby-btn").addEventListener("click",()=>{
@@ -1334,10 +1485,11 @@ function init(){
     let rt=null;
     new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{renderChart();syncChartSelection();},120);}).observe($("#chart"));
   }
-  try{Map3D.init();}catch(err){console.error(err);$("#readout").innerHTML='<span class="ro-hint">3D map unavailable — WebGL not supported.</span>';}
+  try{ if(typeof THREE==="undefined")throw new Error("Three.js did not load"); Map3D.init(); }
+  catch(err){ console.warn("[map] falling back to 2D:",err.message); renderFallback(); }
   startClock();
   setInterval(renderHero,60000);  // hero distance ticks over as the day advances
-  if(CONFIG.PROXY_BASE)syncLive();else setSync("err","cached elements · set PROXY_BASE for live");
+  if(CONFIG.PROXY_BASE)syncLive();else setSync("ok","Orbits from JPL · checked 20 Dec 2026");
 }
 document.addEventListener("DOMContentLoaded",init);
 </script>
