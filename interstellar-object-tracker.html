@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interstellar Object Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============ TOKENS — 8px rhythm, WCAG-passing neutrals ============ */
+:root{
+  --bg:#0d0d12; --panel:#15151d; --panel-2:#1b1b25;
+  --hair:#2a2a36; --soft:#20202b;
+  --text:#e2e2ea; --mid:#a3a3b2; --dim:#7c7c8c;      /* dim ≥4.5:1 on panel */
+  --accent:#7fd4ff; --gal:#8f8ae0;
+  --iso-a:#ffd23f; --iso-b:#4aa3ff; --iso-c:#35e07f;
+  --font-display:"Space Grotesk",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+  --s1:8px; --s2:16px; --s3:24px;                     /* spacing scale */
+  --radius:12px;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(120% 120% at 50% -10%,#14141c 0%,var(--bg) 55%);}
+.app{display:flex;flex-direction:column;height:100vh;padding:var(--s2);gap:var(--s1);}
+
+/* ============ HEADER ============ */
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:10px var(--s2);flex-wrap:wrap;}
+.mh-id{display:flex;align-items:center;gap:12px;}
+.mh-glyph{color:var(--accent);opacity:.85;display:grid;place-items:center;}
+.mh-title{margin:0;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:.02em;}
+.mh-sub{margin:1px 0 0;font-family:var(--font-mono);font-size:11px;color:var(--dim);letter-spacing:.04em;}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:4px;}
+.tab{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:transparent;border:0;border-radius:7px;padding:9px 16px;cursor:pointer;transition:.15s;min-height:36px;}
+.tab:hover{color:var(--mid);}
+.tab.on{color:var(--text);background:var(--panel-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.mh-meta{display:flex;gap:var(--s2);align-items:center;}
+.sync{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--dim);padding:9px 12px;border:1px solid var(--hair);border-radius:8px;background:var(--panel);min-height:36px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex-shrink:0;}
+.dot.ok{background:var(--iso-c);box-shadow:0 0 6px var(--iso-c);}
+.dot.err{background:#c9a03a;}
+.dot.live{background:var(--iso-c);box-shadow:0 0 8px var(--iso-c);animation:pulse 2.4s infinite;}
+.dot.sync-anim{background:var(--accent);animation:pulse .9s infinite;}
+@keyframes pulse{50%{opacity:.35;}}
+.clock{font-family:var(--font-mono);font-size:13px;color:var(--accent);}
+.clock small{display:block;font-size:9.5px;color:var(--dim);letter-spacing:.14em;text-align:right;}
+
+/* ============ HERO — NOW TRACKING band (the F-pattern first sweep) ====== */
+.hero{display:flex;align-items:stretch;gap:var(--s2);background:var(--panel);border:1px solid var(--hair);border-radius:var(--radius);padding:14px var(--s3);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);flex-wrap:wrap;}
+.hero-lead{display:flex;align-items:center;gap:var(--s3);flex:1;min-width:300px;flex-wrap:wrap;}
+.hero-tag{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mid);}
+.hero-name{font-family:var(--font-display);font-weight:600;font-size:26px;letter-spacing:.01em;line-height:1;}
+.hero-au{font-family:var(--font-mono);font-weight:500;font-size:44px;line-height:1;letter-spacing:-.01em;}
+.hero-au small{font-size:16px;color:var(--mid);font-weight:400;letter-spacing:0;}
+.hero-au-wrap{display:flex;flex-direction:column;gap:3px;}
+.hero-au-l{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);}
+.hero-facts{display:flex;gap:var(--s3);align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--mid);flex-wrap:wrap;}
+.hero-facts b{color:var(--text);font-weight:500;}
+.hero-dep{display:flex;flex-direction:column;justify-content:center;gap:6px;border-left:1px solid var(--soft);padding-left:var(--s3);font-family:var(--font-mono);font-size:11px;color:var(--dim);}
+.hero-dep .chip{display:flex;align-items:center;gap:8px;}
+.hero-dep .sw{width:8px;height:8px;border-radius:50%;opacity:.7;}
+
+/* ============ VIEWS + GRID ============ */
+.view{flex:1;min-height:0;display:none;}
+.view.on{display:flex;flex-direction:column;gap:var(--s1);}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"map watchlist" "chart instruments";gap:var(--s1);}
+.p-map{grid-area:map;} .p-watch{grid-area:watchlist;} .p-chart{grid-area:chart;} .p-inst{grid-area:instruments;}
+.panel{background:var(--panel);border:1px solid var(--hair);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
+.p-head{display:flex;align-items:center;justify-content:space-between;padding:12px var(--s2);border-bottom:1px solid var(--soft);flex-shrink:0;gap:10px;}
+.eyebrow{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.16em;color:var(--mid);}
+.eyebrow.dim{color:var(--dim);}
+
+/* ============ MAP ============ */
+.map-stage{position:relative;flex:1;min-height:0;}
+/* pan-y: vertical page scrolling stays with the browser on touch devices;
+   the map takes two-finger gestures instead (see bindControls). */
+#scene{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;}
+.touch-hint{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.04em;color:var(--mid);
+  background:rgba(13,13,18,.72);border:1px solid rgba(255,255,255,.08);border-radius:8px;
+  padding:7px 12px;backdrop-filter:blur(10px);pointer-events:none;white-space:nowrap;
+  opacity:0;transition:opacity .3s;}
+.touch-hint.show{opacity:1;}
+.map-lost{position:absolute;inset:0;display:none;place-items:center;text-align:center;
+  background:rgba(13,13,18,.86);font-family:var(--font-mono);font-size:12px;color:var(--mid);padding:24px;}
+.map-lost.show{display:grid;}
+#scene:active{cursor:grabbing;}
+.map-ctrl{position:absolute;top:12px;right:12px;display:flex;gap:8px;}
+.tbtn-icon{display:grid;place-items:center;width:40px;padding:0;}
+.chart-hit{cursor:pointer;}
+.chart-hit:hover .rowlbl,.chart-hit:focus-visible .rowlbl{fill:var(--text);}
+.chart-hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.chart-row-bg{fill:transparent;}
+.chart-hit:hover .chart-row-bg{fill:rgba(255,255,255,.035);}
+.chart-hit.sel .chart-row-bg{fill:rgba(255,255,255,.06);}
+.tbtn{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mid);background:rgba(13,13,18,.6);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px 13px;min-height:40px;cursor:pointer;backdrop-filter:blur(12px);transition:.15s;}
+.tbtn:hover{color:var(--text);border-color:rgba(255,255,255,.18);}
+.tbtn.on{color:var(--gal);border-color:color-mix(in srgb,var(--gal) 55%,transparent);background:rgba(143,138,224,.14);}
+.tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.scrub{position:absolute;left:14px;right:14px;bottom:14px;display:none;align-items:center;gap:12px;
+  padding:10px 14px;background:rgba(13,13,18,.72);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;backdrop-filter:blur(14px);}
+.scrub.on{display:flex;}
+.scrub-play{flex-shrink:0;width:32px;height:32px;border-radius:8px;border:1px solid var(--hair);
+  background:var(--panel-2);color:var(--text);cursor:pointer;font-size:12px;line-height:1;}
+.scrub-play:hover{border-color:var(--mid);}
+.scrub-play:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.scrub-track{position:relative;flex:1;height:30px;display:flex;align-items:center;}
+.scrub-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+  background:var(--hair);outline:none;margin:0;cursor:pointer;}
+.scrub-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+  background:var(--obj,var(--accent));cursor:pointer;border:2px solid var(--bg);}
+.scrub-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--obj,var(--accent));
+  cursor:pointer;border:2px solid var(--bg);}
+.scrub-range:focus-visible{outline:2px solid var(--accent);outline-offset:4px;}
+.scrub-ticks{position:absolute;left:0;right:0;top:2px;height:10px;pointer-events:none;}
+.scrub-tick{position:absolute;transform:translateX(-50%);width:2px;height:8px;border-radius:1px;
+  background:var(--accent);opacity:.75;pointer-events:auto;cursor:pointer;}
+.scrub-tick::after{content:attr(data-l);position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:9px;color:var(--accent);white-space:nowrap;opacity:0;transition:opacity .15s;}
+.scrub-tick:hover::after{opacity:1;}
+.scrub-date{flex-shrink:0;font-family:var(--font-mono);font-size:11.5px;color:var(--text);min-width:86px;text-align:right;}
+.flyby-hud{position:absolute;top:64px;right:12px;width:216px;padding:11px 13px;background:rgba(13,13,18,.62);border:1px solid rgba(255,255,255,.08);border-radius:10px;backdrop-filter:blur(14px);font-family:var(--font-mono);display:none;}
+.flyby-hud.on{display:block;}
+.fh-date{font-size:16px;font-weight:500;color:var(--text);letter-spacing:.02em;}
+.fh-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin-bottom:2px;}
+.fh-ev{margin-top:9px;display:flex;flex-direction:column;gap:5px;font-size:10.5px;}
+.fh-row{display:flex;justify-content:space-between;gap:8px;color:var(--dim);transition:color .2s;}
+.fh-row.hit{color:var(--text);}
+.fh-row.hit .fh-d{color:var(--accent);}
+.map-legend{position:absolute;top:12px;left:14px;display:flex;flex-direction:column;gap:7px;pointer-events:none;padding:10px 12px;background:rgba(13,13,18,.55);border:1px solid rgba(255,255,255,.06);border-radius:10px;backdrop-filter:blur(12px);}
+.lg{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;color:var(--mid);}
+.lg svg{flex-shrink:0;}
+.map-readout{position:absolute;bottom:14px;left:14px;right:14px;max-width:276px;padding:12px 14px;background:rgba(13,13,18,.6);border:1px solid rgba(255,255,255,.08);border-radius:10px;backdrop-filter:blur(14px);font-family:var(--font-mono);font-size:11.5px;line-height:1.55;pointer-events:none;}
+.ro-hint{color:var(--dim);}
+.ro-name{font-size:14px;letter-spacing:.02em;font-weight:500;}
+.ro-grid{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:8px;}
+.ro-k{color:var(--dim);} .ro-v{color:var(--text);text-align:right;}
+.map-hint{position:absolute;bottom:15px;right:14px;font-family:var(--font-mono);font-size:10px;color:var(--dim);pointer-events:none;}
+
+/* ============ SCROLL AREAS / GROUP RULES ============ */
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:var(--s2);display:flex;flex-direction:column;gap:10px;}
+.scroll::-webkit-scrollbar{width:8px;}
+.scroll::-webkit-scrollbar-thumb{background:var(--hair);border-radius:8px;}
+.rule{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 0;}
+.rule::after{content:"";flex:1;height:1px;background:var(--soft);}
+.rule .live-tag{color:var(--iso-c);letter-spacing:.1em;display:flex;align-items:center;gap:6px;}
+.rule-btn{border:0;background:transparent;width:100%;cursor:pointer;text-align:left;padding:8px 2px;min-height:36px;}
+.rule-btn:hover{color:var(--mid);}
+.chev{display:inline-block;transition:transform .18s;font-size:11px;}
+.chev.open{transform:rotate(90deg);}
+.rule-note{text-transform:none;letter-spacing:.02em;font-size:9.5px;opacity:.75;}
+.rule-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+
+/* ============ CARDS ============ */
+.card{position:relative;background:var(--panel-2);border:1px solid var(--soft);border-left:3px solid var(--obj,var(--hair));border-radius:0 10px 10px 0;padding:12px 14px;cursor:pointer;transition:background .18s,transform .18s,border-color .18s;}
+.card:hover{background:#212130;transform:translateX(2px);}
+.card.active{border-color:var(--obj);background:color-mix(in srgb,var(--obj) 9%,var(--panel-2));}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.card-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.card-name{font-family:var(--font-display);font-weight:600;font-size:15px;}
+.card-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.card-tag{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--obj);border:1px solid color-mix(in srgb,var(--obj) 45%,transparent);padding:3px 7px;border-radius:5px;white-space:nowrap;}
+.card-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);margin-top:3px;text-transform:uppercase;letter-spacing:.05em;}
+.metrics{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;}
+.metric{display:flex;flex-direction:column;gap:2px;}
+.m-k{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);}
+.m-v{font-family:var(--font-mono);font-size:13px;}
+.traits{margin-top:10px;font-size:12px;line-height:1.5;color:var(--mid);}
+.card-expert{display:none;}
+.card.expanded .card-expert{display:block;}
+/* Eccentricity explainer — why e > 1 means "from another star" */
+.ecc{margin-top:10px;padding-top:10px;border-top:1px dashed var(--hair);}
+.ecc-t{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);}
+.ecc-row{display:flex;gap:6px;margin-top:7px;}
+.ecc-cell{flex:1;text-align:center;padding:7px 4px 6px;border:1px solid var(--soft);border-radius:7px;background:rgba(0,0,0,.18);}
+.ecc-cell.is{border-color:var(--obj);background:color-mix(in srgb,var(--obj) 12%,transparent);}
+.ecc-cell svg{display:block;margin:0 auto;}
+.ecc-e{font-family:var(--font-mono);font-size:10.5px;color:var(--text);margin-top:4px;}
+.ecc-cap{font-family:var(--font-mono);font-size:8.5px;color:var(--dim);line-height:1.35;margin-top:2px;}
+.ecc-cell.is .ecc-e{color:var(--obj);}
+.ecc-note{font-size:11.5px;color:var(--mid);line-height:1.5;margin-top:8px;}
+.ecc-note b{color:var(--text);font-weight:500;}
+.ephem{margin-top:10px;padding-top:10px;border-top:1px dashed var(--hair);display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-family:var(--font-mono);font-size:11px;}
+.ephem dt{color:var(--dim);} .ephem dd{margin:0;text-align:right;}
+.xcue{display:inline-block;font-family:var(--font-mono);font-size:13px;color:var(--dim);transition:transform .18s,color .18s;line-height:1;}
+.card.expanded .xcue,.inst.expanded .xcue{transform:rotate(90deg);}
+.card.expanded .xcue{color:var(--obj);}
+.card-cand{border:1px solid var(--soft);border-left:2px dashed #3d3d4a;border-radius:0 8px 8px 0;background:transparent;padding:8px 12px;cursor:default;opacity:.88;}
+.card-cand:hover{transform:none;background:var(--panel-2);}
+.cand-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.cand-name{font-family:var(--font-mono);font-size:12px;color:var(--mid);}
+.cand-alias{color:var(--dim);}
+.cand-v{font-family:var(--font-mono);font-size:11px;color:var(--dim);white-space:nowrap;}
+.cand-note{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);margin-top:3px;}
+
+/* ============ CHART ============ */
+.chart-stage{flex:1;min-height:0;padding:12px var(--s2);display:flex;flex-direction:column;gap:10px;}
+.chart-stage svg{width:100%;flex:1;min-height:0;display:block;overflow:visible;}
+.chart-stats{display:flex;gap:var(--s3);flex-shrink:0;align-items:flex-end;}
+.cstat{display:flex;flex-direction:column;}
+.cstat-v{font-family:var(--font-mono);font-size:21px;font-weight:500;line-height:1.05;}
+.cstat-v.accent{color:var(--accent);}
+.cstat-l{font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--dim);margin-top:3px;}
+.gl{stroke:var(--soft);stroke-dasharray:2 4;}
+.tl{fill:var(--dim);font-family:var(--font-mono);font-size:10px;}
+.rowlbl{fill:var(--mid);font-family:var(--font-mono);font-size:10.5px;}
+.era{fill:rgba(127,212,255,.05);} .eral{fill:var(--accent);font-family:var(--font-mono);font-size:9.5px;letter-spacing:.08em;opacity:.85;}
+.nowl{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3;opacity:.7;}
+.nowt{fill:var(--accent);font-family:var(--font-mono);font-size:9.5px;opacity:.85;}
+.ratetk{fill:var(--dim);font-family:var(--font-mono);font-size:9px;}
+
+/* ============ INSTRUMENTS ============ */
+.inst{border:1px solid var(--soft);border-radius:10px;padding:11px 13px;background:var(--panel-2);cursor:pointer;transition:background .15s;}
+.inst:hover{background:#212130;}
+.inst:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.inst-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.inst-name{font-family:var(--font-display);font-weight:500;font-size:14px;}
+.inst-right{display:flex;align-items:center;gap:8px;}
+.inst-type{font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border:1px solid var(--hair);padding:3px 7px;border-radius:5px;white-space:nowrap;}
+.inst-desc{margin-top:6px;font-size:12px;color:var(--mid);line-height:1.5;}
+.inst-exp{margin-top:9px;font-family:var(--font-mono);font-size:11px;color:var(--dim);display:none;gap:var(--s2);flex-wrap:wrap;}
+.inst.expanded .inst-exp{display:flex;}
+.inst-exp b{color:var(--text);font-weight:500;}
+
+/* ============ DATA TAB ============ */
+.data-wrap{flex:1;min-height:0;overflow:auto;padding:4px 2px;}
+table.elements{border-collapse:collapse;width:100%;font-family:var(--font-mono);font-size:12.5px;}
+.elements th{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);font-weight:500;text-align:right;padding:11px 14px;border-bottom:1px solid var(--hair);white-space:nowrap;}
+.elements th:first-child,.elements td:first-child{text-align:left;}
+.elements td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--soft);color:var(--text);white-space:nowrap;}
+.elements tr:hover td{background:var(--panel-2);}
+.elements .oname{color:var(--obj);font-weight:500;}
+.elements .sub{color:var(--dim);font-size:10.5px;}
+.data-note{font-family:var(--font-mono);font-size:11px;color:var(--dim);padding:14px 14px 6px;line-height:1.6;}
+.data-note a{color:var(--accent);text-decoration:none;}
+
+/* ============ NEWS TAB ============ */
+.news-wrap{flex:1;min-height:0;overflow-y:auto;padding:var(--s2);display:flex;flex-direction:column;gap:10px;max-width:860px;}
+.watchbox{border:1px solid var(--hair);border-radius:10px;background:var(--panel-2);padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.watchbox .wb-t{font-family:var(--font-display);font-weight:600;font-size:14px;}
+.watchbox .wb-s{font-family:var(--font-mono);font-size:11px;color:var(--dim);margin-top:2px;}
+.news{border:1px solid var(--soft);border-radius:10px;background:var(--panel-2);padding:12px 15px;}
+.news-date{font-family:var(--font-mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em;}
+.news-t{font-family:var(--font-display);font-weight:500;font-size:14px;margin-top:3px;}
+.news-b{font-size:12px;color:var(--mid);margin-top:4px;line-height:1.55;}
+.news-obj{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+@media (max-width:1120px){
+  .app{height:auto;min-height:100vh;}
+  .grid{grid-template-columns:1fr;grid-template-rows:440px auto auto auto;grid-template-areas:"map" "watchlist" "chart" "instruments";}
+  .p-watch{max-height:520px;}
+  .hero{gap:var(--s2);}
+  .hero-dep{border-left:0;padding-left:0;border-top:1px solid var(--soft);padding-top:10px;flex-direction:row;gap:var(--s2);width:100%;}
+  .hero-au{font-size:34px;}
+}
+@media (max-width:600px){.metrics{grid-template-columns:1fr;}.hero-name{font-size:21px;}.hero-au{font-size:30px;}.tabs{order:3;width:100%;justify-content:stretch;}.tab{flex:1;}}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="mh-id">
+      <div class="mh-glyph" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="20" cy="20" rx="17" ry="6" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/><path d="M4 32 Q20 6 36 32" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="20" cy="20" r="2.4" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h1 class="mh-title">Interstellar Object Tracker</h1>
+        <p class="mh-sub">Confirmed &amp; candidate extrasolar objects</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab on" role="tab" aria-selected="true" data-view="dash">Dashboard</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="data">Data</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="news">News</button>
+    </nav>
+    <div class="mh-meta">
+      <div class="sync" id="sync-pill" title="Ephemeris source"><span class="dot" id="sync-dot"></span><span id="sync-txt">cached elements</span></div>
+      <div class="clock"><small>UTC</small><span id="s-clock">--:--:--</span></div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <main class="view on" id="view-dash">
+    <!-- Hero: the answer to "what's happening right now?" — live Kepler output -->
+    <section class="hero" id="hero" aria-label="Now tracking"></section>
+
+    <div class="grid">
+      <section class="panel p-map" aria-label="Orbital trajectory map">
+        <div class="p-head"><span class="eyebrow">Orbital trajectory map</span><span class="eyebrow dim">True elements · heliocentric</span></div>
+        <div class="map-stage">
+          <canvas id="scene"></canvas>
+          <div class="map-ctrl">
+            <button class="tbtn" id="flyby-btn" hidden>▶ Flyby</button>
+            <button class="tbtn tbtn-icon" id="recenter-btn" title="Recenter camera" aria-label="Recenter camera">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="8" cy="8" r="1" fill="currentColor"/>
+                <path d="M8 0.6v2.6M8 12.8v2.6M0.6 8h2.6M12.8 8h2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button class="tbtn" id="galactic-toggle" aria-pressed="false">Galactic frame</button>
+          </div>
+          <div class="flyby-hud" id="flyby-hud" aria-live="polite"></div>
+          <div class="map-legend" id="legend"></div>
+          <div class="map-readout" id="readout"><span class="ro-hint">Select an object to track its arc</span></div>
+          <div class="scrub" id="scrub">
+            <button class="scrub-play" id="scrub-play" aria-label="Pause flyby">❚❚</button>
+            <div class="scrub-track">
+              <input type="range" class="scrub-range" id="scrub-range" min="0" max="1000" value="0" aria-label="Flyby timeline" />
+              <div class="scrub-ticks" id="scrub-ticks"></div>
+            </div>
+            <span class="scrub-date" id="scrub-date">—</span>
+          </div>
+          <div class="map-hint" id="map-hint">drag to tilt · scroll or pinch to zoom</div>
+          <div class="touch-hint" id="touch-hint">Use two fingers to rotate the map</div>
+          <div class="map-lost" id="map-lost">Graphics context was released by the browser.<br>Restoring…</div>
+        </div>
+      </section>
+
+      <aside class="panel p-watch" aria-label="Live watchlist">
+        <div class="p-head"><span class="eyebrow">Live watchlist</span><span class="eyebrow dim" id="watch-count">—</span></div>
+        <div class="scroll" id="catalog"></div>
+      </aside>
+
+      <section class="panel p-chart" aria-label="Discovery timeline">
+        <div class="p-head"><span class="eyebrow">Discovery timeline</span><span class="eyebrow dim">Observation windows</span></div>
+        <div class="chart-stage" id="chart"></div>
+      </section>
+
+      <section class="panel p-inst" aria-label="Instruments of discovery">
+        <div class="p-head"><span class="eyebrow">Instruments of discovery</span><span class="eyebrow dim">Detection network</span></div>
+        <div class="scroll" id="instruments"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- DATA -->
+  <main class="view" id="view-data">
+    <section class="panel" style="flex:1;">
+      <div class="p-head"><span class="eyebrow">Orbital elements — all objects</span><span class="eyebrow dim">Heliocentric ecliptic J2000</span></div>
+      <div class="data-wrap"><table class="elements" id="elements-table"></table>
+        <p class="data-note" id="data-note"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- NEWS -->
+  <main class="view" id="view-news">
+    <section class="panel" style="flex:1;">
+      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Mission log</span></div>
+      <div class="news-wrap" id="news-list"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= CONFIG =================
+   Horizons & MPC send no CORS headers; browser calls need a proxy.
+   Set PROXY_BASE to your relay, e.g. "https://your-proxy.example/?url=" */
+const CONFIG = {
+  PROXY_BASE: "",
+  HORIZONS: "https://ssd.jpl.nasa.gov/api/horizons.api",
+  MPC: "https://data.minorplanetcenter.net/api",
+  TIMEOUT: 12000
+};
+const AU=10, R_MAX=150, SAMP=260;
+const MU=2.9591220828559093e-4;
+const J2000=Date.UTC(2000,0,1,12)/86400000+2440587.5;
+const jd=d=>d.getTime()/86400000+2440587.5;
+const NOW_JD=jd(new Date());
+
+/* ============ DATA — true orbital elements (JPL solutions) ============ */
+const ISO=[
+ { id:"1I", name:"1I/ʻOumuamua", desig:"1I/2017 U1", year:2017,
+   e:1.2011, q:0.2559, inc:122.74, Om:24.597, w:241.81, tp:"2017-09-09",
+   disc:"2017-10-19", lastObs:"2018-01-02", by:"Pan-STARRS 1, Haleakalā",
+   cls:"Unknown / hybrid", vinf:26.33, color:0xffd23f, hex:"#ffd23f", hid:"'Oumuamua",
+   origin:"Lyra (near solar apex)",
+   traits:"Elongated, cigar-shaped body. Showed non-gravitational acceleration on departure with no visible tail." },
+ { id:"2I", name:"2I/Borisov", desig:"2I/2019 Q4", year:2019,
+   e:3.357, q:2.0066, inc:44.053, Om:308.15, w:209.12, tp:"2019-12-08",
+   disc:"2019-08-30", lastObs:"2020-08-06", by:"Gennadiy Borisov (amateur)",
+   cls:"Comet", vinf:32.3, color:0x4aa3ff, hex:"#4aa3ff", hid:"2I",
+   origin:"Cassiopeia",
+   traits:"First confirmed extrasolar comet. Outgassed CO and water with a full dusty tail." },
+ { id:"3I", name:"3I/ATLAS", desig:"C/2025 N1", year:2025,
+   e:6.1414, q:1.3565, inc:175.12, Om:322.17, w:128.02, tp:"2025-10-29",
+   disc:"2025-07-01", lastObs:null, by:"ATLAS, Río Hurtado, Chile",
+   cls:"Comet", vinf:58.0, color:0x35e07f, hex:"#35e07f", hid:"C/2025 N1",
+   origin:"Sagittarius (galactic center)", galOut:"outbound 51 km/s", galUp:"+18.5 km/s (upward)", dep:"toward Gemini",
+   traits:"Largest, brightest ISO yet. C-13 depleted, CO₂-rich; retrograde orbit inclined just 5° to the ecliptic. Possibly older than the solar system." }
+];
+const CAND=[
+ { id:"IM1", name:"CNEOS 2014-01-08", alias:"IM1", year:2014, vel:44.8, event:"Bolide over the Pacific",
+   note:"Flagged for exceptionally high speed and material strength; interstellar origin contested." },
+ { id:"IM2", name:"CNEOS 2017-03-09", alias:"IM2", year:2017, vel:40.0, event:"Bolide over the Atlantic",
+   note:"Similarly anomalous high-velocity trajectory. Unconfirmed." }
+];
+const INST=[
+ { name:"Vera C. Rubin Observatory", type:"Wide survey", site:"Cerro Pachón, Chile", ap:"8.4 m", role:"Discovery",
+   desc:"High-cadence LSST across the southern sky. Expected to sharply raise ISO detection rates." },
+ { name:"ATLAS", type:"NEO alert", site:"Multi-site", ap:"0.5 m ×4", role:"Discovery",
+   desc:"Robotic near-Earth survey. Discovered 3I/ATLAS." },
+ { name:"Pan-STARRS", type:"Wide survey", site:"Haleakalā, HI", ap:"1.8 m", role:"Discovery",
+   desc:"Continuously sweeps the northern sky from Hawaii. Discovered 1I/ʻOumuamua." },
+ { name:"Amateur Astronomer Network", type:"Crowdsourced", site:"Worldwide", ap:"Varies", role:"Follow-up",
+   desc:"Global optical tracking with custom and commercial rigs. Credited with discovering 2I/Borisov." }
+];
+const NEWS=[
+ { d:"2026-09-30", obj:"3I", t:"Five ion species identified in the departing tail", b:"WEAVE spectroscopy on the 4.2 m William Herschel Telescope resolves five distinct ion families in the coma — among the last detailed spectra obtainable as the comet fades past 11 AU." },
+ { d:"2026-09-24", obj:"3I", t:"Comprehensive orbital and physical update released", b:"Teams publish a combined solution as 3I/ATLAS passes roughly 1.77 billion km from Earth, now outbound beyond Saturn's orbit and dimming past magnitude 22." },
+ { d:"2026-09-10", obj:"3I", t:"MNRAS: formed in the cold outskirts of its home system", b:"Spectra of shed material indicate the comet condensed in extremely cold conditions in the far reaches of another star system — the first such reconstruction for an interstellar object." },
+ { d:"2026-09-09", obj:"3I", t:"ALMA finds an exceptionally high methanol ratio", b:"Atacama Compact Array mapping shows a remarkably high CH₃OH/HCN production ratio and distinct outgassing behaviour, unlike comets formed in our own system." },
+ { d:"2026-09-11", obj:"3I", t:"EPSC reviews the 25-spacecraft campaign", b:"The planetary science congress in The Hague closes with six dedicated JUICE sessions and a lessons-learned review of the largest coordinated observation campaign ever mounted for a transient visitor." },
+ { d:"2026-07-06", obj:"3I", t:"ESO's VLT: older than the Sun", b:"Isotopic ratios measured at the Very Large Telescope fall entirely outside the Solar System range. Kinematic modelling places the probable age between 3 and 11 billion years — more than twice the Sun's 4.6." },
+ { d:"2026-06-15", obj:"3I", t:"Nature: water unlike anything in our solar system", b:"JWST/NIRSpec measures a water D/H ratio of 0.98 ± 0.06% — over ten times any known Solar System comet — implying ice that formed below about 30 K and never thermally reset." },
+ { d:"2026-03-16", obj:"3I", t:"3I/ATLAS makes its Jupiter approach", b:"Passing ~0.36 AU from Jupiter — just outside the Hill sphere — on its outbound leg, exactly as the non-gravitational-acceleration models predicted." },
+ { d:"2025-10-29", obj:"3I", t:"3I/ATLAS reaches perihelion", b:"Closest approach to the Sun at 1.357 AU, moving 68 km/s — the fastest solar-system flyby ever recorded for a natural object." },
+ { d:"2025-08-06", obj:"3I", t:"Hubble constrains the nucleus", b:"HST imaging bounds the nucleus below ~5.6 km and reveals a CO₂-rich coma; isotopic work suggests the object may predate the solar system." },
+ { d:"2025-07-01", obj:"3I", t:"Third interstellar object discovered", b:"ATLAS Chile flags A11pl3Z; within days the orbit is confirmed strongly hyperbolic (e ≈ 6.14) and the object is designated 3I/ATLAS." },
+ { d:"2020-08-06", obj:"2I", t:"Final observations of 2I/Borisov", b:"Last ground-based astrometry as Borisov fades beyond reach, closing an 11-month observation window." },
+ { d:"2019-08-30", obj:"2I", t:"Amateur astronomer discovers 2I/Borisov", b:"Gennadiy Borisov spots the first unambiguous interstellar comet with a self-built 0.65 m telescope in Crimea." },
+ { d:"2017-10-19", obj:"1I", t:"First interstellar object detected", b:"Pan-STARRS finds a fast-moving object; within two weeks its e = 1.2 orbit confirms an origin beyond the solar system." }
+];
+
+const state={ selected:null, galactic:false, candOpen:false, view:"dash" };
+const $=s=>document.querySelector(s);
+const fmtV=v=>v.toFixed(2)+" km/s", fmtE=e=>e.toFixed(3), fmtA=a=>a.toFixed(3)+" AU";
+const D2R=Math.PI/180;
+
+/* ============ ORBITAL MECHANICS ============ */
+function solveH(M,e){
+  let H=Math.asinh(M/e);
+  for(let i=0;i<30;i++){
+    const f=e*Math.sinh(H)-H-M, fp=e*Math.cosh(H)-1;
+    const d=f/fp; H-=d; if(Math.abs(d)<1e-12)break;
+  }
+  return H;
+}
+function trueAnomAt(o,t){
+  const a=o.q/(1-o.e), n=Math.sqrt(MU/Math.pow(-a,3));
+  const M=n*(t-jd(new Date(o.tp+"T00:00:00Z")));
+  const H=solveH(M,o.e);
+  return 2*Math.atan(Math.sqrt((o.e+1)/(o.e-1))*Math.tanh(H/2));
+}
+function eclToThree(X,Y,Z){ return new THREE.Vector3(X*AU,Z*AU,-Y*AU); }
+function orbitPoint(o,theta){
+  const p=o.q*(1+o.e), r=p/(1+o.e*Math.cos(theta));
+  const xpf=r*Math.cos(theta), ypf=r*Math.sin(theta);
+  const cO=Math.cos(o.Om*D2R),sO=Math.sin(o.Om*D2R);
+  const ci=Math.cos(o.inc*D2R),si=Math.sin(o.inc*D2R);
+  const cw=Math.cos(o.w*D2R),sw=Math.sin(o.w*D2R);
+  const X=(cO*cw-sO*sw*ci)*xpf+(-cO*sw-sO*cw*ci)*ypf;
+  const Y=(sO*cw+cO*sw*ci)*xpf+(-sO*sw+cO*cw*ci)*ypf;
+  const Z=(si*sw)*xpf+(si*cw)*ypf;
+  return {v:eclToThree(X,Y,Z), r:r};
+}
+function buildTrajectory(o){
+  const thMax=Math.acos(-1/o.e)-0.03;
+  const thetas=[],pts=[];
+  for(let i=0;i<=SAMP;i++){
+    const th=-thMax+2*thMax*(i/SAMP);
+    const pt=orbitPoint(o,th);
+    if(pt.r*AU>R_MAX)continue;
+    thetas.push(th); pts.push(pt.v);
+  }
+  const idx=th=>{let best=0,bd=1e9;thetas.forEach((t,i)=>{const d=Math.abs(t-th);if(d<bd){bd=d;best=i;}});return best;};
+  const thNow=trueAnomAt(o,NOW_JD);
+  const thDisc=trueAnomAt(o,jd(new Date(o.disc+"T00:00:00Z")));
+  const thEnd=o.lastObs?trueAnomAt(o,jd(new Date(o.lastObs+"T00:00:00Z"))):thNow;
+  return { pts, iDisc:idx(thDisc), iEnd:idx(Math.min(thEnd,thetas[thetas.length-1])),
+           iNow:Math.min(idx(thNow),pts.length-2), left:thNow<thetas[0], gone:thNow>thetas[thetas.length-1],
+           th0:thetas[0], th1:thetas[thetas.length-1] };
+}
+/* Invert: true anomaly → Julian date (hyperbolic Kepler, closed form). */
+function thetaToJD(o,th){
+  const H=2*Math.atanh(Math.min(.999999,Math.sqrt((o.e-1)/(o.e+1))*Math.tan(th/2)));
+  const M=o.e*Math.sinh(H)-H;
+  const a=o.q/(1-o.e), n=Math.sqrt(MU/Math.pow(-a,3));
+  return jd(new Date(o.tp+"T00:00:00Z"))+M/n;
+}
+const PLANETS=[
+ { name:"Mercury", au:0.387, L0:252.251, n:4.09234 },
+ { name:"Venus",   au:0.723, L0:181.980, n:1.60213 },
+ { name:"Earth",   au:1.000, L0:100.464, n:0.98561 },
+ { name:"Mars",    au:1.524, L0:355.453, n:0.52403 },
+ { name:"Jupiter", au:5.203, L0: 34.396, n:0.08309 }
+];
+function planetPosAt(p,t){
+  const lam=(p.L0+p.n*(t-J2000))*D2R;
+  return eclToThree(p.au*Math.cos(lam), p.au*Math.sin(lam), 0);
+}
+const planetPos=p=>planetPosAt(p,NOW_JD);
+const sunDist=o=>orbitPoint(o,trueAnomAt(o,NOW_JD)).r;
+const statusOf=o=>o.lastObs?"Departed — outbound":(NOW_JD>jd(new Date(o.tp+"T00:00:00Z"))?"Outbound — post-perihelion":"Inbound — pre-perihelion");
+
+/* ============ HERO ============ */
+/* Which solar-system landmark has it passed? Computed, not hardcoded, so the
+   hero can't drift out of date as the object recedes. */
+/* Anchor an abstract km/s to something a reader can picture.
+   Earth–Moon mean distance = 384,400 km. */
+function velAnchor(kms){
+  const hrs=384400/(kms*3600);
+  return `Earth to the Moon in ${hrs.toFixed(1)} hours`;
+}
+const LANDMARKS=[[30.1,"Neptune"],[19.2,"Uranus"],[9.58,"Saturn"],[5.20,"Jupiter"],[1.52,"Mars"],[1.0,"Earth"]];
+function landmark(r){
+  if(r>30.1)return "beyond Neptune's orbit";
+  const m=LANDMARKS.find(([au])=>r>au);
+  return m?`past ${m[1]}'s orbit`:"inside Earth's orbit";
+}
+function renderHero(){
+  const active=ISO.filter(o=>!o.lastObs), departed=ISO.filter(o=>o.lastObs);
+  const box=$("#hero");
+  if(!active.length){
+    box.innerHTML=`<div class="hero-lead"><span class="hero-tag"><span class="dot"></span>No object currently observable</span>
+      <span class="hero-facts">All ${ISO.length} confirmed interstellar objects have departed. Rubin-era surveys are watching for the next.</span></div>`;
+    return;
+  }
+  const o=active[0], r=sunDist(o);
+  box.innerHTML=
+   `<div class="hero-lead">
+      <span class="hero-tag"><span class="dot live"></span>Now tracking</span>
+      <span class="hero-name" style="color:${o.hex}">${o.name}</span>
+      <div class="hero-au-wrap">
+        <span class="hero-au">${r.toFixed(2)}<small> AU</small></span>
+        <span class="hero-au-l">from the Sun · computed live</span>
+      </div>
+      <div class="hero-facts">
+        <span><b>${statusOf(o).split(" — ")[0]}</b> since perihelion ${o.tp}</span>
+        <span>v∞ <b>${o.vinf.toFixed(0)} km/s</b> — ${velAnchor(o.vinf)}</span>
+        <span>${landmark(r)}</span>
+      </div>
+    </div>
+    <div class="hero-dep" aria-label="Departed objects">
+      ${departed.map(d=>`<span class="chip"><span class="sw" style="background:${d.hex}"></span>${d.name.split("/")[1]||d.name} · ${sunDist(d).toFixed(0)} AU out</span>`).join("")}
+    </div>`;
+}
+
+/* ============ TABS ============ */
+function setView(v){
+  state.view=v;
+  document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.view===v;t.classList.toggle("on",on);t.setAttribute("aria-selected",String(on));});
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="view-"+v));
+  if(v==="dash") Map3D.kick();
+}
+
+/* ============ CATALOG (active first, grouped) ============ */
+function renderCatalog(){
+  const box=$("#catalog"); box.innerHTML="";
+  const active=ISO.filter(o=>!o.lastObs), departed=ISO.filter(o=>o.lastObs);
+  const rule=html=>{const d=document.createElement("div");d.className="rule";d.innerHTML=html;return d;};
+  if(active.length){
+    box.appendChild(rule(`<span class="live-tag"><span class="dot live"></span>Active · ${active.length}</span>`));
+    active.forEach(o=>box.appendChild(isoCard(o)));
+  }
+  box.appendChild(rule(`Departed · ${departed.length}`));
+  departed.forEach(o=>box.appendChild(isoCard(o)));
+  const cr=document.createElement("button");
+  cr.className="rule rule-btn";cr.type="button";cr.setAttribute("aria-expanded",String(state.candOpen));
+  cr.innerHTML=`<span class="chev ${state.candOpen?'open':''}">▸</span> Candidates · ${CAND.length} <span class="rule-note">interstellar meteors</span>`;
+  cr.addEventListener("click",()=>{state.candOpen=!state.candOpen;renderCatalog();});
+  box.appendChild(cr);
+  if(state.candOpen)CAND.forEach(c=>{
+    const el=document.createElement("article");el.className="card card-cand";
+    el.innerHTML=`<div class="cand-row"><span class="cand-name">${c.name} <span class="cand-alias">${c.alias}</span></span><span class="cand-v">${fmtV(c.vel)}</span></div><div class="cand-note">${c.event} · ${c.year} · unconfirmed</div>`;
+    box.appendChild(el);
+  });
+  $("#watch-count").textContent=(ISO.length+CAND.length)+" tracked";
+}
+function mtr(k,v){return `<div class="metric"><span class="m-k">${k}</span><span class="m-v">${v}</span></div>`;}
+
+/* Why e > 1 means interstellar — three conics drawn from the same polar equation
+   r = p/(1+e·cosθ) that drives the 3D map, so the glyphs are real geometry. */
+function conicPath(e,W,H){
+  const q=1,p=q*(1+e),cx=W*0.34,cy=H/2,S=e<1?W*0.11:W*0.30;
+  const lim=e<1?Math.PI:Math.acos(-1/e)-0.06;
+  const N=72,pts=[];
+  for(let i=0;i<=N;i++){
+    const th=-lim+2*lim*(i/N), r=p/(1+e*Math.cos(th));
+    if(r<0||r>14)continue;
+    const x=cx+r*Math.cos(th)*S, y=cy+r*Math.sin(th)*S;
+    if(x<-20||x>W+20||y<-20||y>H+20)continue;
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  return {d:"M"+pts.join("L"),cx,cy};
+}
+function eccGlyph(e,color,W,H){
+  const {d,cx,cy}=conicPath(e,W,H);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="1.5"/>
+    <circle cx="${cx}" cy="${cy}" r="2" fill="#ffe08a"/></svg>`;
+}
+function eccExplainer(o){
+  const W=74,H=44;
+  return `<div class="ecc">
+    <div class="ecc-t">How we know it's interstellar</div>
+    <div class="ecc-row">
+      <div class="ecc-cell">${eccGlyph(0.3,"#6e7486",W,H)}<div class="ecc-e">e = 0.3</div><div class="ecc-cap">closed loop<br>stays forever</div></div>
+      <div class="ecc-cell">${eccGlyph(1.0,"#9aa0b0",W,H)}<div class="ecc-e">e = 1.0</div><div class="ecc-cap">escape<br>threshold</div></div>
+      <div class="ecc-cell is">${eccGlyph(o.e,o.hex,W,H)}<div class="ecc-e">e = ${o.e.toFixed(2)}</div><div class="ecc-cap">${o.name.split("/")[0]}<br>never returns</div></div>
+    </div>
+    <div class="ecc-note">Above <b>e = 1.0</b> the Sun's gravity can't hold an object in orbit. At <b>${o.e.toFixed(2)}</b> it arrived already moving too fast to be captured — it came from outside the solar system and is leaving for good.</div>
+  </div>`;
+}
+function isoCard(o){
+  const el=document.createElement("article");
+  el.className="card"+(state.selected===o.id?" active expanded":"");
+  el.style.setProperty("--obj",o.hex);
+  el.tabIndex=0;el.dataset.id=o.id;el.setAttribute("role","button");el.setAttribute("aria-expanded",String(state.selected===o.id));
+  el.innerHTML=
+   `<div class="card-top"><span class="card-name">${o.name}</span>
+      <span class="card-right"><span class="card-tag">${o.cls.split(" / ")[0]}</span><span class="xcue">›</span></span></div>
+    <div class="card-sub">${o.desig} · discovered ${o.year}</div>
+    <div class="metrics">${mtr("Speed",fmtV(o.vinf))+mtr("Sun distance",sunDist(o).toFixed(1)+" AU")}</div>
+    <div class="traits">${o.traits}</div>
+    <div class="card-expert">
+      ${eccExplainer(o)}
+      <div class="metrics">${mtr("Eccentricity",fmtE(o.e))+mtr("v∞",fmtV(o.vinf))+mtr("Perihelion q",fmtA(o.q))+mtr("Inclination",o.inc.toFixed(2)+"°")}</div>
+      <dl class="ephem">
+        <dt>Node Ω</dt><dd>${o.Om.toFixed(2)}°</dd><dt>Arg. peri ω</dt><dd>${o.w.toFixed(2)}°</dd>
+        <dt>Perihelion date</dt><dd>${o.tp}</dd><dt>Discovery</dt><dd>${o.disc}</dd>
+        <dt>Discoverer</dt><dd>${o.by}</dd><dt>Origin</dt><dd>${o.origin}</dd>
+        <dt>Horizons ID</dt><dd>${o.hid}</dd>
+      </dl>
+    </div>`;
+  el.addEventListener("click",()=>select(o.id));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(o.id);}});
+  return el;
+}
+
+/* ============ DATA TAB ============ */
+function renderTable(){
+  const t=$("#elements-table");
+  t.innerHTML=`<tr><th>Object</th><th>e</th><th>q (AU)</th><th>i (°)</th><th>Ω (°)</th><th>ω (°)</th><th>T<sub>peri</sub></th><th>v∞ (km/s)</th><th>r now (AU)</th><th>Status</th></tr>`+
+   ISO.map(o=>`<tr style="--obj:${o.hex}"><td><span class="oname">${o.name}</span><br><span class="sub">${o.desig}</span></td>
+     <td>${o.e.toFixed(4)}</td><td>${o.q.toFixed(4)}</td><td>${o.inc.toFixed(2)}</td><td>${o.Om.toFixed(2)}</td><td>${o.w.toFixed(2)}</td>
+     <td>${o.tp}</td><td>${o.vinf.toFixed(1)}</td><td>${sunDist(o).toFixed(1)}</td><td>${statusOf(o)}</td></tr>`).join("")+
+   CAND.map(c=>`<tr style="--obj:#7c7c8c"><td><span class="oname">${c.name}</span><br><span class="sub">${c.alias} · bolide</span></td>
+     <td colspan="6" style="color:var(--dim)">no closed orbit — atmospheric impact ${c.year}</td>
+     <td>${c.vel.toFixed(1)}</td><td>—</td><td>Candidate — disputed</td></tr>`).join("");
+  $("#data-note").innerHTML=`Elements are JPL orbital solutions (heliocentric ecliptic J2000). "r now" and map positions are computed from these elements for today's date via the hyperbolic Kepler equation. Live refresh from <a href="https://ssd-api.jpl.nasa.gov/doc/horizons.html">JPL Horizons</a> requires a CORS proxy — set <span style="color:var(--text)">CONFIG.PROXY_BASE</span>.`;
+}
+
+/* ============ NEWS TAB ============ */
+function renderNews(){
+  const box=$("#news-list");
+  const hex=id=>{const o=ISO.find(x=>x.id===id);return o?o.hex:"#7c7c8c";};
+  box.innerHTML=
+   `<div class="watchbox"><span class="dot ${CONFIG.PROXY_BASE?'sync-anim':'err'}"></span>
+     <div><div class="wb-t">Arrival watch — no new candidates under review</div>
+     <div class="wb-s">${CONFIG.PROXY_BASE?"Polling the Minor Planet Center for new high-eccentricity designations…":"MPC polling offline — CORS proxy required (CONFIG.PROXY_BASE). Showing mission log only."}</div></div></div>`+
+   NEWS.map(n=>`<article class="news"><div class="news-date">${n.d}</div>
+     <div class="news-t"><span class="news-obj" style="background:${hex(n.obj)}"></span>${n.t}</div>
+     <div class="news-b">${n.b}</div></article>`).join("");
+}
+
+/* ============ CHART ============ */
+function renderChart(){
+  const stage=$("#chart"); stage.innerHTML="";
+  const now=new Date(), NOWY=now.getUTCFullYear()+(now.getTime()-Date.UTC(now.getUTCFullYear(),0,1))/(365.25*86400000);
+  const yOf=s=>{const d=new Date(s+"T00:00:00Z");return d.getUTCFullYear()+(d.getTime()-Date.UTC(d.getUTCFullYear(),0,1))/(365.25*86400000);};
+  const rows=ISO.map(o=>({id:o.id,label:o.name,color:o.hex,start:yOf(o.disc),end:o.lastObs?yOf(o.lastObs):NOWY+0.35,ongoing:!o.lastObs})).reverse();
+  const cands=CAND.map(c=>({label:c.alias,yr:c.year+0.05}));
+  const discYears=ISO.map(o=>yOf(o.disc));
+  const span=Math.max(...discYears)-Math.min(...discYears);
+  const cadence=(span/(ISO.length-1)).toFixed(1);
+
+  /* Two aligned tracks on one time axis:
+     top — observation-window Gantt (what happened);
+     bottom — discovery rate with ITS OWN labeled axis (what's expected). */
+  const W=760,H=236,P={t:8,r:16,b:20,l:96};
+  const x0=2013.5,x1=2031,pw=W-P.l-P.r;
+  const ganttH=112, trackGap=26;
+  const rate0=P.t+ganttH+trackGap, rateH=H-P.b-rate0;
+  const X=yr=>P.l+((yr-x0)/(x1-x0))*pw;
+  const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  const add=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;svg.appendChild(n);return n;};
+  // era band spans both tracks
+  add("rect",{class:"era",x:X(NOWY),y:P.t,width:W-P.r-X(NOWY),height:H-P.t-P.b});
+  add("text",{class:"eral",x:X(NOWY)+6,y:P.t+11},"RUBIN / LSST ERA →");
+  // shared year ticks (bottom) + sparse gridlines through both tracks
+  for(let yr=2015;yr<=2030;yr+=5)add("line",{class:"gl",x1:X(yr),y1:P.t,x2:X(yr),y2:H-P.b});
+  for(let yr=2014;yr<=2030;yr+=2)add("text",{class:"tl",x:X(yr),y:H-P.b+14,"text-anchor":"middle"},"'"+String(yr).slice(2));
+
+  /* — track 1: observation windows — */
+  const nRows=rows.length+1,rowH=ganttH/nRows;
+  /* Each row is a clickable group: the whole band (label + bar) selects the
+     object, highlighting its arc on the map and expanding its watchlist card. */
+  rows.forEach((r,i)=>{
+    const cy=P.t+(i+.5)*rowH;
+    const g=document.createElementNS(NS,"g");
+    g.setAttribute("class","chart-hit"+(state.selected===r.id?" sel":""));
+    g.setAttribute("tabindex","0");
+    g.setAttribute("role","button");
+    g.setAttribute("aria-label",`Select ${r.label}`);
+    const gadd=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;g.appendChild(n);return n;};
+    gadd("rect",{class:"chart-row-bg",x:4,y:cy-rowH/2+1,width:W-8,height:rowH-2,rx:5});
+    gadd("text",{class:"rowlbl",x:P.l-10,y:cy+3.5,"text-anchor":"end"},r.label);
+    const bx=X(r.start),bw=Math.max(4,X(Math.min(r.end,x1))-X(r.start));
+    gadd("rect",{x:bx,y:cy-4.5,width:bw,height:9,rx:4.5,fill:r.color,opacity:r.ongoing?.95:.8});
+    gadd("circle",{cx:bx,cy:cy,r:3.2,fill:r.color});
+    if(r.ongoing)gadd("circle",{cx:X(NOWY),cy:cy,r:3.4,fill:"#fff",opacity:.9});
+    g.addEventListener("click",()=>selectFromChart(r.id));
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectFromChart(r.id);}});
+    svg.appendChild(g);
+  });
+  const cy=P.t+(rows.length+.5)*rowH;
+  add("text",{class:"rowlbl",x:P.l-10,y:cy+3.5,"text-anchor":"end",opacity:.7},"Candidates");
+  cands.forEach(c=>{
+    add("path",{d:`M${X(c.yr)},${cy-4} L${X(c.yr)+4},${cy} L${X(c.yr)},${cy+4} L${X(c.yr)-4},${cy} Z`,fill:"#5f5f6e"});
+    add("text",{class:"tl",x:X(c.yr),y:cy-7,"text-anchor":"middle","font-size":"8.5"},c.label);
+  });
+
+  /* — track 2: discovery rate, fully labeled — */
+  add("text",{class:"eral",x:P.l,y:rate0-8,fill:"#a3a3b2"},"DISCOVERY RATE — confirmed ISOs per year");
+  const RMAX=10,rateY=r=>rate0+rateH-(r/RMAX)*rateH;
+  [0,5,10].forEach(r=>{
+    add("line",{x1:P.l-4,y1:rateY(r),x2:W-P.r,y2:rateY(r),stroke:"#20202b","stroke-dasharray":r?"2 4":"none"});
+    add("text",{class:"ratetk",x:P.l-8,y:rateY(r)+3,"text-anchor":"end"},r);
+  });
+  // historic: measured rate ≈0.4/yr (3 discoveries over ~8 yr)
+  add("path",{d:`M${X(x0)},${rateY(.4)} L${X(NOWY)},${rateY(.4)}`,fill:"none",stroke:"#7fd4ff",opacity:.6,"stroke-width":1.6});
+  add("text",{class:"ratetk",x:X(2016.4),y:rateY(.4)-5,fill:"#7fd4ff"},"measured ≈0.4/yr");
+  // projected: 1–10/yr band with central estimate
+  const est=top=>r=>r<=NOWY?0.4:0.4+((r-NOWY)/(x1-NOWY))*(top-0.4);
+  const mid=est(4),hi=est(10),lo=est(1);
+  let band="M";for(let yr=NOWY;yr<=x1;yr+=.5)band+=(band.length>1?"L":"")+X(yr).toFixed(1)+","+rateY(hi(yr)).toFixed(1)+" ";
+  for(let yr=x1;yr>=NOWY;yr-=.5)band+="L"+X(yr).toFixed(1)+","+rateY(lo(yr)).toFixed(1)+" ";
+  add("path",{d:band+"Z",fill:"#7fd4ff",opacity:.09});
+  let dmid="";for(let yr=NOWY;yr<=x1+.001;yr+=.5)dmid+=(dmid?"L":"M")+X(yr).toFixed(1)+","+rateY(mid(yr)).toFixed(1);
+  add("path",{d:dmid,fill:"none",stroke:"#7fd4ff",opacity:.9,"stroke-width":1.6,"stroke-dasharray":"5 3"});
+  add("text",{class:"ratetk",x:X(x1)-4,y:rateY(hi(x1))+10,"text-anchor":"end",fill:"#7fd4ff"},"projected 1–10/yr");
+
+  // "now" line spans both tracks
+  add("line",{class:"nowl",x1:X(NOWY),y1:P.t-2,x2:X(NOWY),y2:H-P.b});
+  add("text",{class:"nowt",x:X(NOWY)+4,y:H-P.b+14},"now");
+  stage.appendChild(svg);
+  stage.insertAdjacentHTML("beforeend",`<div class="chart-stats">
+    <div class="cstat"><span class="cstat-v">1 / ~${cadence} yr</span><span class="cstat-l">Historic cadence · ${ISO.length} in ${Math.round(span)} yr</span></div>
+    <div class="cstat"><span class="cstat-v accent">1–10 / yr</span><span class="cstat-l">Rubin-era projection</span></div>
+  </div>`);
+}
+
+/* ============ INSTRUMENTS ============ */
+function renderInstruments(){
+  const box=$("#instruments"); box.innerHTML="";
+  INST.forEach(i=>{
+    const el=document.createElement("article");el.className="inst";
+    el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-expanded","false");
+    el.innerHTML=`<div class="inst-top"><span class="inst-name">${i.name}</span>
+        <span class="inst-right"><span class="inst-type">${i.type}</span><span class="xcue">›</span></span></div>
+      <p class="inst-desc">${i.desc}</p>
+      <div class="inst-exp"><span>Site <b>${i.site}</b></span><span>Aperture <b>${i.ap}</b></span><span>Role <b>${i.role}</b></span></div>`;
+    const tg=()=>{const on=el.classList.toggle("expanded");el.setAttribute("aria-expanded",String(on));};
+    el.addEventListener("click",tg);
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg();}});
+    box.appendChild(el);
+  });
+}
+
+/* ============ SELECTION / READOUT / LEGEND ============ */
+function select(id){
+  state.selected=state.selected===id?null:id;
+  document.querySelectorAll("#catalog .card").forEach(c=>{
+    const on=c.dataset.id===state.selected;
+    c.classList.toggle("active",on);c.classList.toggle("expanded",on);
+    if(c.dataset.id)c.setAttribute("aria-expanded",String(on));
+  });
+  Map3D.stopFlyby();
+  $("#flyby-btn").hidden=!state.selected;
+  updateReadout();Map3D.highlight(state.selected);
+  syncChartSelection();
+}
+/* Cross-filter: clicking a timeline row drives the same selection as the
+   watchlist, and brings that card into view so the two stay connected. */
+function selectFromChart(id){
+  select(id);
+  const card=document.querySelector(`#catalog .card[data-id="${id}"]`);
+  if(card&&state.selected===id)card.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function syncChartSelection(){
+  document.querySelectorAll("#chart .chart-hit").forEach(g=>{
+    const lbl=g.getAttribute("aria-label")||"";
+    const o=ISO.find(x=>lbl==="Select "+x.name);
+    g.classList.toggle("sel",!!o&&o.id===state.selected);
+  });
+}
+function updateReadout(){
+  const box=$("#readout"),o=ISO.find(x=>x.id===state.selected);
+  if(!o){box.innerHTML='<span class="ro-hint">Select an object to track its arc</span>';return;}
+  let rows=[["Speed",fmtV(o.vinf)],["Type",o.cls.split(" / ")[0]],["Status",statusOf(o)],["Sun distance",sunDist(o).toFixed(2)+" AU"]];
+  if(state.galactic){
+    rows.push(["Arrived from",o.origin]);
+    if(o.galOut){rows.push(["vs center",o.galOut]);rows.push(["vs plane",o.galUp]);rows.push(["Departing",o.dep]);}
+  }
+  box.innerHTML=`<div class="ro-name" style="color:${o.hex}">${o.name}</div><div class="ro-grid">`+
+    rows.map(([k,v])=>`<span class="ro-k">${k}</span><span class="ro-v">${v}</span>`).join("")+`</div>`;
+}
+function renderLegend(){
+  const box=$("#legend");
+  const line=(c,label,dash)=>`<div class="lg"><svg width="24" height="8"><line x1="0" y1="4" x2="24" y2="4" stroke="${c}" stroke-width="${dash?1.4:3}" ${dash?'stroke-dasharray="4 4"':''}/></svg>${label}</div>`;
+  box.innerHTML=line("#35e07f","Observed arc")+line("#55556a","Predicted / unobserved",true)+
+    `<div class="lg"><svg width="24" height="12"><path d="M4,6 L16,6 M11,2 L18,6 L11,10 Z" stroke="#35e07f" stroke-width="1.6" fill="#35e07f"/></svg>Current position &amp; heading</div>`+
+    `<div class="lg"><svg width="24" height="10"><circle cx="2" cy="5" r="1.7" fill="#35e07f"/><circle cx="7" cy="5" r="1.7" fill="#35e07f"/><circle cx="14" cy="5" r="1.7" fill="#35e07f"/><circle cx="22" cy="5" r="1.7" fill="#35e07f"/></svg>Every 90 days — wider = faster</div>`+
+    `<div class="lg"><svg width="24" height="10"><line x1="0" y1="5" x2="24" y2="5" stroke="#33394a" stroke-width="1.4" stroke-dasharray="2 4"/></svg>Distance rings · 5 / 10 / 15 AU</div>`;
+  if(state.galactic){
+    box.innerHTML+=`<div class="lg"><svg width="24" height="10"><rect x="0" y="1" width="24" height="8" fill="#5b57a8" opacity=".5"/></svg>Galactic plane</div>`+
+      `<div class="lg"><svg width="24" height="8"><line x1="0" y1="4" x2="19" y2="4" stroke="#8f8ae0" stroke-width="2"/><path d="M17,1 L24,4 L17,7 Z" fill="#a9a4f0"/></svg>To galactic center</div>`;
+  }
+}
+function toggleGalactic(){
+  state.galactic=!state.galactic;
+  const b=$("#galactic-toggle");b.classList.toggle("on",state.galactic);b.setAttribute("aria-pressed",String(state.galactic));
+  Map3D.setGalactic(state.galactic);renderLegend();updateReadout();
+}
+
+/* ============ 3D MAP ============ */
+const Map3D=(()=>{
+  let renderer,scene,camera,canvas,stage,galGroup,stars;
+  const arcs=[];
+  const cam={theta:-0.9,phi:1.0,radius:210,target:new THREE.Vector3(0,0,0)};
+  const pointers=new Map();let lastPinch=null;
+
+  function makeLabel(text,color,size){
+    size=size||64;
+    const c=document.createElement("canvas"),s=4;c.width=256*s;c.height=64*s;const x=c.getContext("2d");
+    x.scale(s,s);x.font="500 34px 'JetBrains Mono',monospace";x.fillStyle=color;x.textBaseline="middle";x.fillText(text,4,32);
+    const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));
+    sp.scale.set(size,size/4,1);return sp;
+  }
+  function dashed(pts,color){
+    if(pts.length<2)return new THREE.Group();
+    const g=new THREE.BufferGeometry().setFromPoints(pts);
+    const l=new THREE.Line(g,new THREE.LineDashedMaterial({color,transparent:true,opacity:.5,dashSize:3,gapSize:3}));
+    l.computeLineDistances();return l;
+  }
+  /* Signature: glow sheath — an additive translucent tube around the observed arc. */
+  function glowTube(pts,color){
+    if(pts.length<2)return null;
+    const curve=new THREE.CatmullRomCurve3(pts);
+    const geo=new THREE.TubeGeometry(curve,Math.min(160,pts.length*2),0.55,6,false);
+    return new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false}));
+  }
+
+  function init(){
+    canvas=$("#scene");stage=canvas.parentElement;
+    renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    buildScene();
+
+    if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+    if(window.IntersectionObserver)new IntersectionObserver(es=>{
+      onScreen=es[0].isIntersecting; if(onScreen)invalidate();
+    },{threshold:0}).observe(canvas);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)invalidate();});
+    addEventListener("resize",resize);resize();
+    bindControls();bindContextRecovery();animate();
+  }
+
+  /* Everything in the scene graph, rebuildable from scratch after a context loss. */
+  function buildScene(){
+    arcs.length=0; planets.length=0;
+    scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0d0d12,0.0016);
+    camera=new THREE.PerspectiveCamera(52,1,0.1,4000);
+    scene.add(new THREE.AmbientLight(0xffffff,.6));
+
+    const n=800,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const r=900+Math.random()*1100,u=Math.random()*2-1,a=Math.random()*6.283,sn=Math.sqrt(1-u*u);
+      pos[i*3]=r*sn*Math.cos(a);pos[i*3+1]=r*u;pos[i*3+2]=r*sn*Math.sin(a);}
+    const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(pos,3));
+    stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x8a8aa0,size:1.4,sizeAttenuation:false,transparent:true,opacity:.7}));
+    scene.add(stars);
+
+    const grid=new THREE.GridHelper(300,30,0x24242e,0x191921);grid.material.transparent=true;grid.material.opacity=.45;scene.add(grid);
+    buildScaleRings();
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.6,24,24),new THREE.MeshBasicMaterial({color:0xffe08a})));
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(3.4,24,24),new THREE.MeshBasicMaterial({color:0xffcf6a,transparent:true,opacity:.14})));
+
+    buildPlanets();buildGalactic();
+    ISO.forEach(buildArc);
+    // Re-apply live UI state so a rebuilt scene matches what the user had.
+    setGalactic(state.galactic);
+    highlight(state.selected);
+    invalidate();
+  }
+
+  /* Distance rings on the ecliptic plane — a yardstick for the outer trajectories,
+     where the planet orbits run out. Capped at the rendered volume (15 AU). */
+  function buildScaleRings(){
+    const RINGS=[5,10,15];
+    RINGS.forEach(au=>{
+      const r=au*AU,pts=[];
+      for(let i=0;i<=192;i++){const a=i/192*6.283;pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));}
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineDashedMaterial({color:0x33394a,transparent:true,opacity:.5,dashSize:2,gapSize:5}));
+      line.computeLineDistances();scene.add(line);
+      const lbl=makeLabel(au+" AU","#6e7486",24);
+      lbl.position.set(r*Math.cos(-0.62),0,r*Math.sin(-0.62));scene.add(lbl);
+    });
+  }
+
+  /* Drop line: object position → ecliptic plane, with a target ring at the foot.
+     Gives the eye a fixed referent for height above/below the solar system disk. */
+  function buildDropLine(pos,color){
+    const g=new THREE.Group();
+    const foot=new THREE.Vector3(pos.x,0,pos.z);
+    if(Math.abs(pos.y)>0.8){
+      const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([pos.clone(),foot]),
+        new THREE.LineDashedMaterial({color,transparent:true,opacity:.45,dashSize:1.6,gapSize:1.6}));
+      l.computeLineDistances();g.add(l);
+    }
+    const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,2.1,24),
+      new THREE.MeshBasicMaterial({color,transparent:true,opacity:.5,side:THREE.DoubleSide}));
+    ring.position.copy(foot);ring.rotation.x=-Math.PI/2;g.add(ring);
+    return g;
+  }
+
+  const planets=[];
+  function buildPlanets(){
+    const DOT=1.0,DOTCOL=0x9aa0b0,ORBCOL=0x445063;
+    PLANETS.forEach(p=>{
+      const r=p.au*AU,pts=[];
+      for(let i=0;i<=160;i++){const a=i/160*6.283;pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));}
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({color:ORBCOL,transparent:true,opacity:.55})));
+      const pos=planetPos(p);
+      const mesh=new THREE.Mesh(new THREE.SphereGeometry(DOT,16,16),new THREE.MeshBasicMaterial({color:DOTCOL}));
+      mesh.position.copy(pos);scene.add(mesh);
+      const lbl=makeLabel(p.name,"#9aa0b0",22);lbl.position.copy(pos).add(new THREE.Vector3(0,DOT+2.6,0));scene.add(lbl);
+      planets.push({p,mesh,lbl,dot:DOT});
+    });
+  }
+  function setPlanetsToDate(t){
+    planets.forEach(pl=>{
+      const pos=planetPosAt(pl.p,t);
+      pl.mesh.position.copy(pos);
+      pl.lbl.position.copy(pos).add(new THREE.Vector3(0,pl.dot+2.6,0));
+    });
+  }
+
+  function buildGalactic(){
+    galGroup=new THREE.Group();
+    const sph=(lam,bet)=>eclToThree(Math.cos(bet*D2R)*Math.cos(lam*D2R)/AU, Math.cos(bet*D2R)*Math.sin(lam*D2R)/AU, Math.sin(bet*D2R)/AU).normalize();
+    const pole=sph(179.32,29.81), sgr=sph(266.85,-5.54);
+    const disk=new THREE.Mesh(new THREE.CircleGeometry(150,64),new THREE.MeshBasicMaterial({color:0x5b57a8,transparent:true,opacity:.06,side:THREE.DoubleSide}));
+    disk.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),pole);galGroup.add(disk);
+    const rim=[];for(let i=0;i<=128;i++){const a=i/128*6.283;rim.push(new THREE.Vector3(Math.cos(a)*150,Math.sin(a)*150,0));}
+    const rimL=new THREE.Line(new THREE.BufferGeometry().setFromPoints(rim),new THREE.LineBasicMaterial({color:0x6f6ab5,transparent:true,opacity:.3}));
+    rimL.quaternion.copy(disk.quaternion);galGroup.add(rimL);
+    const gc=sgr.clone().multiplyScalar(150);
+    galGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),gc]),new THREE.LineBasicMaterial({color:0x8f8ae0,transparent:true,opacity:.85})));
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(3,9,14),new THREE.MeshBasicMaterial({color:0xa9a4f0}));
+    cone.position.copy(gc);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),sgr);galGroup.add(cone);
+    const lbl=makeLabel("Sgr A*","#a9a4f0");lbl.position.copy(gc.clone().multiplyScalar(1.1));galGroup.add(lbl);
+    galGroup.visible=false;scene.add(galGroup);
+  }
+
+  function buildArc(o){
+    const tr=buildTrajectory(o);
+    const pts=tr.pts;
+    const past=dashed(pts.slice(0,tr.iDisc+1),0x55556a);
+    const obsPts=pts.slice(tr.iDisc,tr.iEnd+1);
+    const obs=new THREE.Line(new THREE.BufferGeometry().setFromPoints(obsPts),
+      new THREE.LineBasicMaterial({color:o.color,transparent:true,opacity:1}));
+    const glow=glowTube(obsPts,o.color);
+    const fut=dashed(pts.slice(tr.iEnd),0x55556a);
+    scene.add(past);scene.add(obs);if(glow)scene.add(glow);scene.add(fut);
+    /* Direction arrow at the END OF THE OBSERVED PATH for every object —
+       so the arrow always sits on the bright arc, near the inner system,
+       marking last-known (or current) position and heading. Departed objects
+       render faded, with a tag giving their true current distance. */
+    let cone=null,tag=null;
+    if(!tr.left&&pts.length>=2){
+      const i=tr.iEnd;
+      const departed=!!o.lastObs;
+      const nxt=Math.min(pts.length-1,i+1), prv=Math.max(0,i-1);
+      const dir=(i<pts.length-1?pts[nxt].clone().sub(pts[i]):pts[i].clone().sub(pts[prv])).normalize();
+      cone=new THREE.Mesh(new THREE.ConeGeometry(2,6,14),
+        new THREE.MeshBasicMaterial({color:o.color,transparent:true,opacity:departed?.55:1}));
+      cone.position.copy(pts[i]).add(dir.clone().multiplyScalar(3));
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);scene.add(cone);
+      if(departed){
+        tag=makeLabel("now "+sunDist(o).toFixed(0)+" AU →","#8a8a9a",34);
+        tag.position.copy(pts[i]).add(dir.clone().multiplyScalar(13));scene.add(tag);
+      }
+    }
+    /* Equal-time markers: one dot every 90 days along the whole rendered arc.
+       Uniform interval across all objects, so spacing reads directly as speed —
+       dots crowd in the slow outer system and stretch apart through perihelion
+       (Kepler's second law, shown rather than stated). */
+    const STEP=90;
+    const tA=thetaToJD(o,tr.th0), tB=thetaToJD(o,tr.th1);
+    const mk=[];
+    for(let t=tA;t<=tB;t+=STEP){
+      const th=trueAnomAt(o,t);
+      if(th<tr.th0||th>tr.th1)continue;
+      const p=orbitPoint(o,th);
+      if(p.r*AU>R_MAX)continue;
+      const dot=new THREE.Mesh(new THREE.SphereGeometry(0.62,10,10),
+        new THREE.MeshBasicMaterial({color:o.color,transparent:true,opacity:.75}));
+      dot.position.copy(p.v);scene.add(dot);mk.push(dot);
+    }
+
+    // Drop line from the arrow position to the ecliptic plane.
+    const drop=buildDropLine(pts[tr.iEnd],o.color);
+    drop.visible=false;scene.add(drop);
+
+    // On-map name label — anchored with the arrow; visible when selected.
+    const nameLbl=makeLabel(o.name,o.hex,34);
+    nameLbl.position.copy(pts[tr.iEnd]).add(new THREE.Vector3(0,6,0));
+    nameLbl.visible=false;scene.add(nameLbl);
+    arcs.push({id:o.id,o,tr,past,obs,glow,fut,cone,nameLbl,mk,drop});
+  }
+
+  function highlight(id){
+    arcs.forEach(a=>{
+      const on=!id||a.id===id;
+      a.obs.material.opacity=on?1:.18;
+      if(a.glow)a.glow.material.opacity=on?.16:.03;
+      if(a.past.material)a.past.material.opacity=on?.5:.1;
+      if(a.fut.material)a.fut.material.opacity=on?.5:.1;
+      if(a.cone)a.cone.scale.setScalar((id&&a.id===id)?1.8:1);
+      if(a.mk)a.mk.forEach(d=>{d.material.opacity=on?.75:.12;});
+      if(a.drop)a.drop.visible=(id===a.id);   // only for the selected object, to avoid clutter
+      a.nameLbl.visible=id===a.id;
+    });
+    invalidate();
+  }
+  function setGalactic(v){if(galGroup)galGroup.visible=v;invalidate();}
+
+  /* ---------- FLYBY: animate one object through its real transit ---------- */
+  const sim={on:false,playing:false,arc:null,t0:0,t1:0,cur:0,marker:null,events:[],startMs:0,durMs:16000};
+  function computeEvents(o,t0,t1){
+    // Closest approach to Sun (perihelion) + each planet, minimized over the transit.
+    const ev=[];
+    const tpJ=jd(new Date(o.tp+"T00:00:00Z"));
+    if(tpJ>t0&&tpJ<t1)ev.push({name:"Sun (perihelion)",t:tpJ,d:o.q});
+    PLANETS.forEach(p=>{
+      let best={d:1e9,t:0};
+      const N=420;
+      for(let k=0;k<=N;k++){
+        const t=t0+(t1-t0)*k/N;
+        const op=orbitPoint(o,trueAnomAt(o,t)).v, pp=planetPosAt(p,t);
+        const d=op.distanceTo(pp)/AU;
+        if(d<best.d)best={d,t};
+      }
+      if(best.d<3)ev.push({name:p.name,t:best.t,d:best.d}); // only meaningful passes
+    });
+    return ev.sort((a,b)=>a.t-b.t);
+  }
+  const jdToStr=t=>new Date((t-2440587.5)*86400000).toISOString().slice(0,10);
+  function startFlyby(id){
+    const arc=arcs.find(a=>a.id===id); if(!arc)return;
+    stopFlyby();
+    const o=arc.o;
+    sim.on=true; sim.arc=arc; sim.playing=true;
+    sim.t0=thetaToJD(o,arc.tr.th0); sim.t1=thetaToJD(o,arc.tr.th1);
+    sim.cur=sim.t0; sim.startMs=performance.now();
+    sim.events=computeEvents(o,sim.t0,sim.t1);
+    sim.marker=new THREE.Mesh(new THREE.SphereGeometry(1.7,18,18),new THREE.MeshBasicMaterial({color:o.color}));
+    scene.add(sim.marker);
+    if(arc.cone)arc.cone.visible=false;
+    $("#flyby-btn").textContent="■ Stop";
+    $("#flyby-hud").classList.add("on");
+    // Scrubber: ticks mark each close approach; clicking one seeks to it.
+    const sc=$("#scrub"); sc.classList.add("on"); sc.style.setProperty("--obj",o.hex);
+    $("#scrub-range").value=0;
+    $("#scrub-ticks").innerHTML=sim.events.map((e,i)=>{
+      const pct=((e.t-sim.t0)/(sim.t1-sim.t0))*100;
+      return `<span class="scrub-tick" data-i="${i}" data-l="${e.name} · ${e.d.toFixed(2)} AU" style="left:${pct.toFixed(2)}%"></span>`;
+    }).join("");
+    $("#scrub-ticks").querySelectorAll(".scrub-tick").forEach(t=>{
+      t.addEventListener("click",()=>{seekFlyby(sim.events[+t.dataset.i].t);setPlaying(false);});
+    });
+    setPlayBtn();
+    renderFlyby();
+  }
+  function stopFlyby(){
+    if(sim.marker){scene.remove(sim.marker);sim.marker=null;}
+    if(sim.arc&&sim.arc.cone)sim.arc.cone.visible=true;
+    sim.on=false;sim.arc=null;sim.playing=false;
+    setPlanetsToDate(NOW_JD);
+    $("#flyby-btn").textContent="▶ Flyby";
+    $("#flyby-hud").classList.remove("on");
+    $("#scrub").classList.remove("on");
+    invalidate();
+  }
+  function setPlaying(v){
+    sim.playing=v;
+    if(v){ // resume from the current scrub position
+      if(sim.cur>=sim.t1)sim.cur=sim.t0;
+      sim.startMs=performance.now()-((sim.cur-sim.t0)/(sim.t1-sim.t0))*sim.durMs;
+    }
+    setPlayBtn();invalidate();
+  }
+  function setPlayBtn(){
+    const b=$("#scrub-play"); if(!b)return;
+    b.textContent=sim.playing?"❚❚":"▶";
+    b.setAttribute("aria-label",sim.playing?"Pause flyby":"Play flyby");
+  }
+  function seekFlyby(t){
+    sim.cur=Math.max(sim.t0,Math.min(sim.t1,t));
+    sim.startMs=performance.now()-((sim.cur-sim.t0)/(sim.t1-sim.t0))*sim.durMs;
+    renderFlyby();invalidate();
+  }
+  /* Apply the current sim time to the scene + UI. Shared by play and scrub. */
+  function renderFlyby(){
+    if(!sim.on)return;
+    const o=sim.arc.o;
+    sim.marker.position.copy(orbitPoint(o,trueAnomAt(o,sim.cur)).v);
+    setPlanetsToDate(sim.cur);
+    const f=(sim.cur-sim.t0)/(sim.t1-sim.t0);
+    const rg=$("#scrub-range"); if(rg&&document.activeElement!==rg)rg.value=Math.round(f*1000);
+    $("#scrub-date").textContent=jdToStr(sim.cur);
+    const r=orbitPoint(o,trueAnomAt(o,sim.cur)).r;
+    $("#flyby-hud").innerHTML=
+      `<div class="fh-l">Flyby · ${o.name}</div><div class="fh-date">${r.toFixed(2)} AU</div>`+
+      `<div class="fh-ev">`+sim.events.map(e=>
+        `<div class="fh-row ${sim.cur>=e.t?'hit':''}"><span>${e.name}</span><span class="fh-d">≈${e.d.toFixed(2)} AU</span></div>`).join("")+`</div>`;
+  }
+  function tickFlyby(){
+    if(!sim.on||!sim.playing)return;
+    const f=Math.min(1,(performance.now()-sim.startMs)/sim.durMs);
+    sim.cur=sim.t0+(sim.t1-sim.t0)*f;
+    renderFlyby();
+    if(f>=1){sim.playing=false;setPlayBtn();}   // hold at the end instead of tearing down
+  }
+  function flying(){return sim.on;}
+  function scrubTo(frac){
+    if(!sim.on)return;
+    sim.playing=false;setPlayBtn();
+    seekFlyby(sim.t0+(sim.t1-sim.t0)*frac);
+  }
+  function togglePlay(){if(sim.on)setPlaying(!sim.playing);}
+
+  /* Gesture model:
+       mouse/pen — single drag rotates, wheel zooms (unchanged).
+       touch     — ONE finger is left to the browser so the page scrolls normally;
+                   TWO fingers rotate (midpoint drag) and pinch (spread) to zoom.
+     touch-action:pan-y on the canvas enforces the vertical-scroll half. */
+  let lastMid=null, hintShown=false;
+  function showTouchHint(){
+    if(hintShown)return; hintShown=true;
+    const h=$("#touch-hint"); if(!h)return;
+    h.classList.add("show"); setTimeout(()=>h.classList.remove("show"),2600);
+  }
+  function bindControls(){
+    canvas.addEventListener("pointerdown",e=>{
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+      // Only capture for mouse/pen, or once a second finger makes it a map gesture.
+      if(e.pointerType!=="touch"||pointers.size>=2){
+        try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+      }
+      if(e.pointerType==="touch"&&pointers.size===1)showTouchHint();
+      if(pointers.size===2){lastPinch=null;lastMid=null;}
+    });
+    canvas.addEventListener("pointermove",e=>{
+      if(!pointers.has(e.pointerId))return;
+      const prev=pointers.get(e.pointerId);
+      const touch=e.pointerType==="touch";
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
+
+      if(pointers.size===1&&!touch){                 // mouse/pen drag → rotate
+        cam.theta-=(e.clientX-prev.x)*.005;
+        cam.phi=Math.max(.15,Math.min(Math.PI-.15,cam.phi-(e.clientY-prev.y)*.005));
+        invalidate();
+      } else if(pointers.size>=2){                   // two fingers → rotate + zoom
+        e.preventDefault();
+        const[a,b]=[...pointers.values()];
+        const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+        if(lastMid){
+          cam.theta-=(mid.x-lastMid.x)*.005;
+          cam.phi=Math.max(.15,Math.min(Math.PI-.15,cam.phi-(mid.y-lastMid.y)*.005));
+        }
+        lastMid=mid;
+        const d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(lastPinch)cam.radius=Math.max(40,Math.min(700,cam.radius*(lastPinch/d)));
+        lastPinch=d;
+        invalidate();
+      }
+    });
+    const up=e=>{pointers.delete(e.pointerId);if(pointers.size<2){lastPinch=null;lastMid=null;}};
+    canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
+    canvas.addEventListener("wheel",e=>{e.preventDefault();cam.radius=Math.max(40,Math.min(700,cam.radius+e.deltaY*.18));invalidate();},{passive:false});
+    // Match the on-screen hint to the input the device actually has.
+    if(matchMedia("(hover: none)").matches){
+      const mh=$("#map-hint"); if(mh)mh.textContent="two fingers to rotate · pinch to zoom";
+    }
+  }
+  function resize(){const w=stage.clientWidth||1,h=stage.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();invalidate();}
+
+  /* ---------- Render governance ----------
+     The loop only draws when there is a reason to: the camera moved, a flyby
+     or recenter easing is running, or something asked for a redraw. It also
+     stops entirely when the dashboard tab isn't showing, the document is
+     hidden, or the canvas has scrolled out of view. */
+  let dirty=true, onScreen=true, lastCam="";
+  const invalidate=()=>{dirty=true;};
+  function visible(){return !contextLost && onScreen && !document.hidden && state.view==="dash";}
+  function camChanged(){
+    const sig=cam.radius.toFixed(2)+","+cam.theta.toFixed(4)+","+cam.phi.toFixed(4);
+    if(sig!==lastCam){lastCam=sig;return true;}
+    return false;
+  }
+  function animate(){
+    requestAnimationFrame(animate);
+    if(!visible())return;                       // hidden tab / backgrounded / off-screen
+    const busy=(sim.on&&sim.playing)||recenter.on;
+    if(!busy && !camChanged() && !dirty)return;  // nothing changed — skip the draw
+    dirty=false;
+    if(recenter.on)tickRecenter();
+    camera.position.set(cam.radius*Math.sin(cam.phi)*Math.cos(cam.theta),cam.radius*Math.cos(cam.phi),cam.radius*Math.sin(cam.phi)*Math.sin(cam.theta));
+    camera.lookAt(cam.target);
+    if(busy)stars.rotation.y+=0.0002;            // drift only while something is animating
+    tickFlyby();
+    renderer.render(scene,camera);
+  }
+
+  /* ---------- WebGL context loss / restore ----------
+     Mobile browsers reclaim GPU memory from backgrounded tabs. Without this the
+     canvas goes permanently blank and only a hard refresh brings it back. */
+  let contextLost=false;
+  function bindContextRecovery(){
+    canvas.addEventListener("webglcontextlost",e=>{
+      e.preventDefault();              // required, or the context is never restored
+      contextLost=true;
+      stopFlyby();
+      const el=$("#map-lost"); if(el)el.classList.add("show");
+      console.warn("[map] WebGL context lost — awaiting restore");
+    },false);
+    canvas.addEventListener("webglcontextrestored",()=>{
+      try{
+        renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+        renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+        buildScene();
+        resize();
+        contextLost=false;
+        const el=$("#map-lost"); if(el)el.classList.remove("show");
+        console.info("[map] WebGL context restored — scene rebuilt");
+      }catch(err){
+        console.error("[map] restore failed:",err);
+        const el=$("#map-lost");
+        if(el)el.innerHTML="Graphics context could not be restored.<br>Please reload the page.";
+      }
+    },false);
+  }
+
+  /* ---------- Recenter camera (eased) ---------- */
+  const HOME={theta:-0.9,phi:1.0,radius:210};
+  const recenter={on:false,t0:0,dur:450,from:null};
+  function startRecenter(){
+    recenter.from={theta:cam.theta,phi:cam.phi,radius:cam.radius};
+    recenter.t0=performance.now();recenter.on=true;invalidate();
+  }
+  function tickRecenter(){
+    const f=Math.min(1,(performance.now()-recenter.t0)/recenter.dur);
+    const e=1-Math.pow(1-f,3);                   // ease-out cubic
+    // shortest angular path for theta
+    let dTheta=HOME.theta-recenter.from.theta;
+    dTheta=Math.atan2(Math.sin(dTheta),Math.cos(dTheta));
+    cam.theta=recenter.from.theta+dTheta*e;
+    cam.phi=recenter.from.phi+(HOME.phi-recenter.from.phi)*e;
+    cam.radius=recenter.from.radius+(HOME.radius-recenter.from.radius)*e;
+    if(f>=1)recenter.on=false;
+  }
+
+  return { init, highlight, setGalactic, startFlyby, stopFlyby, flying, scrubTo, togglePlay, startRecenter, invalidate,
+           kick:()=>{if(renderer)resize();} };
+})();
+
+/* ============ LIVE DATA LAYER ============ */
+function proxied(u){return CONFIG.PROXY_BASE?CONFIG.PROXY_BASE+encodeURIComponent(u):u;}
+async function fetchT(u){const c=new AbortController();const t=setTimeout(()=>c.abort(),CONFIG.TIMEOUT);
+  try{return await fetch(u,{signal:c.signal});}finally{clearTimeout(t);}}
+function horizonsUrl(cmd){
+  const today=new Date().toISOString().slice(0,10);
+  const stop=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  const p=new URLSearchParams({format:"json",COMMAND:`'${cmd}'`,OBJ_DATA:"NO",MAKE_EPHEM:"YES",
+    EPHEM_TYPE:"VECTORS",CENTER:"'@sun'",START_TIME:`'${today}'`,STOP_TIME:`'${stop}'`,STEP_SIZE:"'1 d'",VEC_TABLE:"2"});
+  return `${CONFIG.HORIZONS}?${p}`;
+}
+function parseVectors(txt){
+  const s=txt.indexOf("$$SOE"),e=txt.indexOf("$$EOE");if(s<0||e<0)return[];
+  const rows=[],lines=txt.slice(s+5,e).trim().split("\n");
+  for(let i=0;i<lines.length;i+=4){
+    const pos=(lines[i+1]||"").match(/-?\d+\.\d+E?[+-]?\d*/g)||[],vel=(lines[i+2]||"").match(/-?\d+\.\d+E?[+-]?\d*/g)||[];
+    if(pos.length>=3&&vel.length>=3)rows.push({x:+pos[0],y:+pos[1],z:+pos[2],vx:+vel[0],vy:+vel[1],vz:+vel[2]});
+  }
+  return rows;
+}
+async function syncLive(){
+  setSync("sync-anim","syncing…");
+  try{
+    const r=await fetchT(proxied(horizonsUrl("C/2025 N1")));
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    const v=parseVectors(j.result||"");
+    if(!v.length)throw new Error("no vectors");
+    setSync("ok","live · Horizons "+new Date().toISOString().slice(11,16)+" UTC");
+  }catch(err){
+    console.warn("[live] falling back to cached elements:",err.message);
+    setSync("err","cached elements · proxy required for live");
+  }
+}
+function setSync(dot,txt){$("#sync-dot").className="dot "+dot;$("#sync-txt").textContent=txt;}
+
+/* ============ INIT ============ */
+function startClock(){const t=()=>$("#s-clock").textContent=new Date().toISOString().slice(11,19);t();setInterval(t,1000);}
+function init(){
+  renderHero();renderCatalog();renderChart();renderInstruments();renderLegend();renderTable();renderNews();updateReadout();
+  document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view)));
+  $("#galactic-toggle").addEventListener("click",toggleGalactic);
+  $("#flyby-btn").addEventListener("click",()=>{
+    if(Map3D.flying())Map3D.stopFlyby();
+    else if(state.selected)Map3D.startFlyby(state.selected);
+  });
+  $("#recenter-btn").addEventListener("click",()=>Map3D.startRecenter());
+  $("#scrub-play").addEventListener("click",()=>Map3D.togglePlay());
+  $("#scrub-range").addEventListener("input",e=>Map3D.scrubTo(e.target.value/1000));
+  // Debounced: the observer fires every frame during a drag-resize otherwise.
+  if(window.ResizeObserver){
+    let rt=null;
+    new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{renderChart();syncChartSelection();},120);}).observe($("#chart"));
+  }
+  try{Map3D.init();}catch(err){console.error(err);$("#readout").innerHTML='<span class="ro-hint">3D map unavailable — WebGL not supported.</span>';}
+  startClock();
+  setInterval(renderHero,60000);  // hero distance ticks over as the day advances
+  if(CONFIG.PROXY_BASE)syncLive();else setSync("err","cached elements · set PROXY_BASE for live");
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
