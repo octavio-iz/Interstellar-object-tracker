@@ -287,6 +287,56 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
 .map-fallback svg{width:100%;height:100%;display:block;}
 .fb-note{position:absolute;top:12px;right:14px;font-family:var(--font-mono);font-size:10.5px;color:var(--dim);background:rgba(13,13,18,.7);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;}
 
+
+/* ============ READABILITY PASS (20 Dec 2026) ============
+   One type scale (11 · 12 · 13 · 14 · 16), lighter tracking on caps,
+   sentence case for sub-labels, a bit more air. Layout unchanged. */
+body{font-size:15px;}
+.eyebrow{font-size:12px;letter-spacing:.08em;}
+.tab{font-size:12px;letter-spacing:.06em;}
+.sync{font-size:12px;}
+.hero-tag{font-size:12px;letter-spacing:.08em;}
+.hero-au-l{font-size:12px;letter-spacing:.04em;text-transform:none;}
+.hero-facts{font-size:13px;}
+.hero-dep{font-size:12px;}
+.p-head{padding:13px var(--s2);}
+.rule{font-size:12px;letter-spacing:.06em;}
+.rule-note{font-size:12px;}
+.card{padding:14px 16px;}
+.card-name{font-size:16px;}
+.card-tag{font-size:11px;letter-spacing:.06em;}
+.card-sub{font-size:12px;text-transform:none;letter-spacing:0;}
+.m-k{font-size:11px;letter-spacing:.06em;}
+.m-v{font-size:14px;}
+.traits{font-size:13.5px;line-height:1.55;}
+.ecc-t{font-size:11px;letter-spacing:.06em;}
+.ecc-cap{font-size:11px;}
+.ecc-note{font-size:13px;}
+.ephem{font-size:12px;}
+.cand-name{font-size:13px;} .cand-v,.cand-note{font-size:12px;}
+.lg{font-size:12px;}
+.map-readout{font-size:12.5px;}
+.map-hint,.fb-note{font-size:11.5px;}
+.tbtn{font-size:11.5px;}
+.cstat-v{font-size:22px;}
+.cstat-l{font-size:11.5px;letter-spacing:.05em;}
+.tl{font-size:11px;} .rowlbl{font-size:12px;} .eral{font-size:11px;letter-spacing:.04em;}
+.nowt{font-size:11px;} .ratetk{font-size:10.5px;}
+.inst{padding:13px 15px;}
+.inst-name{font-size:15px;}
+.inst-type{font-size:11px;letter-spacing:.06em;}
+.inst-desc{font-size:13.5px;line-height:1.55;}
+.inst-exp{font-size:12px;}
+.elements{font-size:13px;} .elements th{font-size:11px;letter-spacing:.06em;} .elements .sub{font-size:11.5px;}
+.data-note{font-size:12.5px;max-width:110ch;}
+.watchbox .wb-t{font-size:15px;} .watchbox .wb-s{font-size:12.5px;font-family:var(--font-body);}
+.news{padding:14px 16px;}
+.news-date{font-size:12px;letter-spacing:.02em;}
+.news-t{font-size:15px;}
+.news-b{font-size:13.5px;}
+.news-src{font-size:11.5px;}
+.mcard{font-size:13.5px;} .src-list{font-size:13.5px;} .src-list .pub{font-size:11.5px;}
+sup.cite{font-size:10px;}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (max-width:1120px){
@@ -351,7 +401,7 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
 
     <div class="grid">
       <section class="panel p-map" aria-label="Orbital trajectory map">
-        <div class="p-head"><span class="eyebrow">Orbital trajectory map</span><span class="eyebrow dim">True elements · heliocentric</span></div>
+        <div class="p-head"><span class="eyebrow">Orbital trajectory map</span></div>
         <div class="map-stage">
           <canvas id="scene"></canvas>
           <div class="map-ctrl">
@@ -390,12 +440,12 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
       </aside>
 
       <section class="panel p-chart" aria-label="Discovery timeline">
-        <div class="p-head"><span class="eyebrow">Discovery timeline</span><span class="eyebrow dim">Observation windows</span></div>
+        <div class="p-head"><span class="eyebrow">Discoveries and what comes next</span></div>
         <div class="chart-stage" id="chart"></div>
       </section>
 
       <section class="panel p-inst" aria-label="Instruments of discovery">
-        <div class="p-head"><span class="eyebrow">Instruments of discovery</span><span class="eyebrow dim">Detection network</span></div>
+        <div class="p-head"><span class="eyebrow">Instruments of discovery</span></div>
         <div class="scroll" id="instruments"></div>
       </section>
     </div>
@@ -414,7 +464,7 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
   <!-- NEWS -->
   <main class="view" id="view-news">
     <section class="panel" style="flex:1;">
-      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Mission log · newest first</span></div>
+      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Newest first</span></div>
       <div class="news-wrap" id="news-list"></div>
     </section>
   </main>
@@ -637,10 +687,10 @@ function renderHero(){
       <span class="hero-name" style="color:${o.hex}">${o.name}</span>
       <div class="hero-au-wrap">
         <span class="hero-au">${r.toFixed(2)}<small> AU</small></span>
-        <span class="hero-au-l">from the Sun today · computed from its JPL orbit</span>
+        <span class="hero-au-l">from the Sun today</span>
       </div>
       <div class="hero-facts">
-        <span><b>${statusOf(o).split(" — ")[0]}</b> since perihelion ${o.tp}</span>
+        <span><b>Outbound</b> since its closest pass to the Sun, ${fmtDate(o.tp)}</span>
         <span>moving <b>${speedNow(o).toFixed(0)} km/s</b>: ${velAnchor(speedNow(o))}</span>
         <span>${landmark(r)}</span>
       </div>
@@ -813,7 +863,7 @@ function renderChart(){
   const add=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;svg.appendChild(n);return n;};
   // era band spans both tracks
   add("rect",{class:"era",x:X(NOWY),y:P.t,width:W-P.r-X(NOWY),height:H-P.t-P.b});
-  add("text",{class:"eral",x:X(NOWY)+6,y:P.t+11},"RUBIN / LSST ERA →");
+  add("text",{class:"eral",x:X(NOWY)+6,y:P.t+11},"Rubin survey era →");
   // shared year ticks (bottom) + sparse gridlines through both tracks
   for(let yr=2015;yr<=2030;yr+=5)add("line",{class:"gl",x1:X(yr),y1:P.t,x2:X(yr),y2:H-P.b});
   for(let yr=2014;yr<=2030;yr+=2)add("text",{class:"tl",x:X(yr),y:H-P.b+14,"text-anchor":"middle"},"'"+String(yr).slice(2));
@@ -848,7 +898,7 @@ function renderChart(){
   });
 
   /* — track 2: discovery rate, fully labeled — */
-  add("text",{class:"eral",x:P.l,y:rate0-8,fill:"#a3a3b2"},"DISCOVERY RATE — confirmed ISOs per year");
+  add("text",{class:"eral",x:P.l,y:rate0-8,fill:"#a3a3b2"},"Discoveries per year");
   const RMAX=6,rateY=r=>rate0+rateH-(r/RMAX)*rateH;
   [0,3,6].forEach(r=>{
     add("line",{x1:P.l-4,y1:rateY(r),x2:W-P.r,y2:rateY(r),stroke:"#20202b","stroke-dasharray":r?"2 4":"none"});
@@ -872,8 +922,8 @@ function renderChart(){
   add("text",{class:"nowt",x:X(NOWY)+4,y:H-P.b+14},"now");
   stage.appendChild(svg);
   stage.insertAdjacentHTML("beforeend",`<div class="chart-stats">
-    <div class="cstat"><span class="cstat-v">1 / ~${cadence} yr</span><span class="cstat-l">Historic cadence · ${ISO.length} in ${Math.round(span)} yr</span></div>
-    <div class="cstat"><span class="cstat-v accent">~1–5 / yr</span><span class="cstat-l">Rubin-era estimates${cite("s-dorsey","s-hoover")}</span></div>
+    <div class="cstat"><span class="cstat-v">1 every ~${cadence} yrs</span><span class="cstat-l">so far · ${ISO.length} found in ${Math.round(span)} years</span></div>
+    <div class="cstat"><span class="cstat-v accent">~1–5 a year</span><span class="cstat-l">expected with Rubin${cite("s-dorsey","s-hoover")}</span></div>
   </div>`);
 }
 
