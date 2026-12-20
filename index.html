@@ -152,7 +152,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 .map-hint{position:absolute;bottom:15px;right:14px;font-family:var(--font-mono);font-size:10px;color:var(--dim);pointer-events:none;}
 
 /* ============ SCROLL AREAS / GROUP RULES ============ */
-.scroll{flex:1;min-height:0;overflow-y:auto;padding:var(--s2);display:flex;flex-direction:column;gap:10px;}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:var(--s2);display:flex;flex-direction:column;gap:10px;}
 .scroll,.news-wrap,.data-wrap,.src-wrap{scrollbar-color:var(--hair) transparent;scrollbar-width:thin;}
 .scroll::-webkit-scrollbar,.news-wrap::-webkit-scrollbar,.data-wrap::-webkit-scrollbar,.src-wrap::-webkit-scrollbar{width:8px;height:8px;background:transparent;}
 .news-wrap::-webkit-scrollbar-thumb,.data-wrap::-webkit-scrollbar-thumb,.src-wrap::-webkit-scrollbar-thumb{background:var(--hair);border-radius:8px;}
@@ -315,6 +315,7 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
   .p-watch .scroll,.p-inst .scroll{overflow:visible;}
   .news-wrap{grid-template-columns:1fr;}
   .fb-note{left:14px;right:auto;}
+  .hero-dep{flex-wrap:wrap;gap:6px 16px;}
 }
 </style>
 </head>
@@ -1464,7 +1465,7 @@ function renderFallback(){
   });
   box.innerHTML=`<svg viewBox="0 0 ${S} ${S}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down map of the three interstellar objects' paths through the inner solar system">${g}</svg><div class="fb-note">2D view · your browser can't show the 3D map</div>`;
   window.MAP2D=true; box.classList.add("on"); box.removeAttribute("aria-hidden");
-  ["#map-hint","#touch-hint","#galactic-toggle","#recenter-btn"].forEach(s=>{const n=$(s);if(n)n.style.display="none";});
+  ["#map-hint","#touch-hint","#galactic-toggle","#recenter-btn","#legend","#legend-m","#readout"].forEach(s=>{const n=$(s);if(n)n.style.display="none";});
 }
 
 /* ============ INIT ============ */
