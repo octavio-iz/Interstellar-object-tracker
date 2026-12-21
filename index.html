@@ -76,7 +76,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 /* ============ VIEWS + GRID ============ */
 .view{flex:1;min-height:0;display:none;}
 .view.on{display:flex;flex-direction:column;gap:var(--s1);}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"map watchlist" "chart chart";gap:var(--s1);}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"map watchlist" "chart chart";gap:var(--s1);}
 .p-map{grid-area:map;} .p-watch{grid-area:watchlist;} .p-chart{grid-area:chart;} .p-inst{grid-area:instruments;}
 .panel{background:var(--panel);border:1px solid var(--hair);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
 .p-head{display:flex;align-items:center;justify-content:space-between;padding:12px var(--s2);border-bottom:1px solid var(--soft);flex-shrink:0;gap:10px;}
@@ -841,7 +841,7 @@ function renderChart(){
   /* Two aligned tracks on one time axis:
      top — observation-window Gantt (what happened);
      bottom — discovery rate with ITS OWN labeled axis (what's expected). */
-  const W=Math.round(Math.max(440,Math.min(1200,(stage.clientWidth||760)-32))),H=W<600?280:(W>900?250:236),P={t:8,r:16,b:20,l:W<600?84:96};
+  const W=Math.round(Math.max(440,(stage.clientWidth||760)-32)),H=W<600?280:(innerWidth<=1120?260:Math.round(Math.max(220,Math.min(380,(stage.clientHeight||300)-74)))),P={t:8,r:16,b:20,l:W<600?84:96};
   const x0=2013.5,x1=2031,pw=W-P.l-P.r;
   const ganttH=112, trackGap=26;
   const rate0=P.t+ganttH+trackGap, rateH=H-P.b-rate0;
