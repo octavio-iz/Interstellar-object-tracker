@@ -76,7 +76,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 /* ============ VIEWS + GRID ============ */
 .view{flex:1;min-height:0;display:none;}
 .view.on{display:flex;flex-direction:column;gap:var(--s1);}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"map watchlist" "chart instruments";gap:var(--s1);}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(320px,1fr);grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"map watchlist" "chart chart";gap:var(--s1);}
 .p-map{grid-area:map;} .p-watch{grid-area:watchlist;} .p-chart{grid-area:chart;} .p-inst{grid-area:instruments;}
 .panel{background:var(--panel);border:1px solid var(--hair);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.03);}
 .p-head{display:flex;align-items:center;justify-content:space-between;padding:12px var(--s2);border-bottom:1px solid var(--soft);flex-shrink:0;gap:10px;}
@@ -287,11 +287,62 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
 .map-fallback svg{width:100%;height:100%;display:block;}
 .fb-note{position:absolute;top:12px;right:14px;font-family:var(--font-mono);font-size:10.5px;color:var(--dim);background:rgba(13,13,18,.7);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;}
 
+
+/* ============ READABILITY PASS (20 Dec 2026) ============
+   One type scale (11 · 12 · 13 · 14 · 16), lighter tracking on caps,
+   sentence case for sub-labels, a bit more air. Layout unchanged. */
+body{font-size:15px;}
+.eyebrow{font-size:12px;letter-spacing:.08em;}
+.tab{font-size:12px;letter-spacing:.06em;}
+.sync{font-size:12px;}
+.hero-tag{font-size:12px;letter-spacing:.08em;}
+.hero-au-l{font-size:12px;letter-spacing:.04em;text-transform:none;}
+.hero-facts{font-size:13px;}
+.hero-dep{font-size:12px;}
+.p-head{padding:13px var(--s2);}
+.rule{font-size:12px;letter-spacing:.06em;}
+.rule-note{font-size:12px;}
+.card{padding:14px 16px;}
+.card-name{font-size:16px;}
+.card-tag{font-size:11px;letter-spacing:.06em;}
+.card-sub{font-size:12px;text-transform:none;letter-spacing:0;}
+.card-by{font-size:13px;color:var(--mid);margin-top:4px;}
+.m-k{font-size:11px;letter-spacing:.06em;}
+.m-v{font-size:14px;}
+.traits{font-size:13.5px;line-height:1.55;}
+.ecc-t{font-size:11px;letter-spacing:.06em;}
+.ecc-cap{font-size:11px;}
+.ecc-note{font-size:13px;}
+.ephem{font-size:12px;}
+.cand-name{font-size:13px;} .cand-v,.cand-note{font-size:12px;}
+.lg{font-size:12px;}
+.map-readout{font-size:12.5px;}
+.map-hint,.fb-note{font-size:11.5px;}
+.tbtn{font-size:11.5px;}
+.cstat-v{font-size:22px;}
+.cstat-l{font-size:11.5px;letter-spacing:.05em;}
+.tl{font-size:11px;} .rowlbl{font-size:12px;} .eral{font-size:11px;letter-spacing:.04em;}
+.nowt{font-size:11px;} .ratetk{font-size:10.5px;}
+.inst{padding:13px 15px;}
+.inst-name{font-size:15px;}
+.inst-type{font-size:11px;letter-spacing:.06em;}
+.inst-desc{font-size:13.5px;line-height:1.55;}
+.inst-exp{font-size:12px;}
+.elements{font-size:13px;} .elements th{font-size:11px;letter-spacing:.06em;} .elements .sub{font-size:11.5px;}
+.data-note{font-size:12.5px;max-width:110ch;}
+.watchbox .wb-t{font-size:15px;} .watchbox .wb-s{font-size:12.5px;font-family:var(--font-body);}
+.news{padding:14px 16px;}
+.news-date{font-size:12px;letter-spacing:.02em;}
+.news-t{font-size:15px;}
+.news-b{font-size:13.5px;}
+.news-src{font-size:11.5px;}
+.mcard{font-size:13.5px;} .src-list{font-size:13.5px;} .src-list .pub{font-size:11.5px;}
+sup.cite{font-size:10px;}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (max-width:1120px){
   .app{height:auto;min-height:100vh;}
-  .grid{grid-template-columns:1fr;grid-template-rows:440px auto auto auto;grid-template-areas:"map" "watchlist" "chart" "instruments";}
+  .grid{grid-template-columns:1fr;grid-template-rows:440px auto auto auto;grid-template-areas:"map" "watchlist" "chart";}
   .p-watch{max-height:520px;}
   .hero{gap:var(--s2);}
   .hero-dep{border-left:0;padding-left:0;border-top:1px solid var(--soft);padding-top:10px;flex-direction:row;gap:var(--s2);width:100%;}
@@ -351,7 +402,7 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
 
     <div class="grid">
       <section class="panel p-map" aria-label="Orbital trajectory map">
-        <div class="p-head"><span class="eyebrow">Orbital trajectory map</span><span class="eyebrow dim">True elements · heliocentric</span></div>
+        <div class="p-head"><span class="eyebrow">Orbital trajectory map</span></div>
         <div class="map-stage">
           <canvas id="scene"></canvas>
           <div class="map-ctrl">
@@ -390,14 +441,10 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
       </aside>
 
       <section class="panel p-chart" aria-label="Discovery timeline">
-        <div class="p-head"><span class="eyebrow">Discovery timeline</span><span class="eyebrow dim">Observation windows</span></div>
+        <div class="p-head"><span class="eyebrow">Discoveries and what comes next</span></div>
         <div class="chart-stage" id="chart"></div>
       </section>
 
-      <section class="panel p-inst" aria-label="Instruments of discovery">
-        <div class="p-head"><span class="eyebrow">Instruments of discovery</span><span class="eyebrow dim">Detection network</span></div>
-        <div class="scroll" id="instruments"></div>
-      </section>
     </div>
   </main>
 
@@ -414,7 +461,7 @@ sup.cite a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;bord
   <!-- NEWS -->
   <main class="view" id="view-news">
     <section class="panel" style="flex:1;">
-      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Mission log · newest first</span></div>
+      <div class="p-head"><span class="eyebrow">News &amp; arrival watch</span><span class="eyebrow dim">Newest first</span></div>
       <div class="news-wrap" id="news-list"></div>
     </section>
   </main>
@@ -449,19 +496,19 @@ const NOW_JD=jd(new Date());
 const ISO=[
  { id:"1I", name:"1I/ʻOumuamua", desig:"1I/2017 U1", year:2017,
    e:1.2011, q:0.2559, inc:122.74, Om:24.597, w:241.81, tp:"2017-09-09",
-   disc:"2017-10-19", lastObs:"2018-01-02", by:"Pan-STARRS 1, Haleakalā",
+   disc:"2017-10-19", lastObs:"2018-01-02", by:"Pan-STARRS 1, Haleakalā", foundBy:"the Pan-STARRS survey, Hawaiʻi",
    cls:"Asteroid-like / no coma", vinf:26.33, color:0xffd23f, hex:"#ffd23f", hid:"'Oumuamua",
    origin:"Lyra (near solar apex)",
    traits:"The first known interstellar object. No coma or tail, yet it sped up slightly as it left; outgassing hydrogen is the leading explanation. Roughly 100 m across.", src:["s-1i","s-micheli","s-bergner"] },
  { id:"2I", name:"2I/Borisov", desig:"2I/2019 Q4", year:2019,
    e:3.357, q:2.0066, inc:44.053, Om:308.15, w:209.12, tp:"2019-12-08",
-   disc:"2019-08-30", lastObs:"2020-09-15", lastObsLabel:"Sep 2020", by:"Gennadiy Borisov (amateur, self-built 0.65 m telescope)",
+   disc:"2019-08-30", lastObs:"2020-09-15", lastObsLabel:"Sep 2020", by:"Gennadiy Borisov (amateur, self-built 0.65 m telescope)", foundBy:"Gennadiy Borisov, an amateur, with a telescope he built",
    cls:"Comet", vinf:32.3, color:0x4aa3ff, hex:"#4aa3ff", hid:"2I",
    origin:"Cassiopeia",
    traits:"The first interstellar comet, found by an amateur. Far richer in carbon monoxide than our comets. Nucleus 0.4 km or less.", src:["s-2i"] },
  { id:"3I", name:"3I/ATLAS", desig:"C/2025 N1", year:2025,
    e:6.1414, q:1.3565, inc:175.12, Om:322.17, w:128.02, tp:"2025-10-29",
-   disc:"2025-07-01", lastObs:null, by:"ATLAS, Río Hurtado, Chile",
+   disc:"2025-07-01", lastObs:null, by:"ATLAS, Río Hurtado, Chile", foundBy:"the ATLAS survey, Chile",
    cls:"Comet", vinf:58.0, color:0x35e07f, hex:"#35e07f", hid:"C/2025 N1",
    origin:"Sagittarius (galactic center)", galOut:"outbound 51 km/s", galUp:"+18.5 km/s (upward)", dep:"toward Gemini",
    arcEnd:"2026-02-19",
@@ -472,16 +519,6 @@ const CAND=[
    note:"Proposed as interstellar from its catalogued speed; later studies point to measurement error." },
  { id:"IM2", name:"CNEOS 2017-03-09", alias:"IM2", year:2017, vel:40.0, event:"Bolide in the CNEOS catalog",
    note:"Similarly anomalous high-velocity trajectory. Unconfirmed." }
-];
-const INST=[
- { name:"Vera C. Rubin Observatory", type:"Wide survey", site:"Cerro Pachón, Chile", ap:"8.4 m", role:"Discovery",
-   desc:"Its 10-year survey began on 29 Jun 2026. It photographs the visible southern sky every few nights and sends alerts within about two minutes. It also caught 3I in its own images 10 days before discovery." },
- { name:"ATLAS", type:"NEO alert", site:"Río Hurtado, Chile (one of 4 sites)", ap:"0.5 m", role:"Discovery",
-   desc:"Robotic near-Earth asteroid survey. Discovered 3I/ATLAS on 1 Jul 2025." },
- { name:"Pan-STARRS", type:"Wide survey", site:"Haleakalā, Hawaiʻi", ap:"1.8 m", role:"Discovery",
-   desc:"Sweeps the northern sky from Hawaiʻi. Discovered 1I/ʻOumuamua on 19 Oct 2017." },
- { name:"Gennadiy Borisov", type:"Amateur", site:"MARGO Observatory, Crimea", ap:"0.65 m, self-built", role:"Discovery",
-   desc:"An amateur astronomer who found 2I/Borisov on 30 Aug 2019 with a telescope he built himself." }
 ];
 /* Sources, numbered in the order listed. Each news card cites one or more. */
 const SOURCES=[
@@ -637,10 +674,10 @@ function renderHero(){
       <span class="hero-name" style="color:${o.hex}">${o.name}</span>
       <div class="hero-au-wrap">
         <span class="hero-au">${r.toFixed(2)}<small> AU</small></span>
-        <span class="hero-au-l">from the Sun today · computed from its JPL orbit</span>
+        <span class="hero-au-l">from the Sun today</span>
       </div>
       <div class="hero-facts">
-        <span><b>${statusOf(o).split(" — ")[0]}</b> since perihelion ${o.tp}</span>
+        <span><b>Outbound</b> since its closest pass to the Sun, ${fmtDate(o.tp)}</span>
         <span>moving <b>${speedNow(o).toFixed(0)} km/s</b>: ${velAnchor(speedNow(o))}</span>
         <span>${landmark(r)}</span>
       </div>
@@ -725,7 +762,8 @@ function isoCard(o){
   el.innerHTML=
    `<div class="card-top"><span class="card-name">${o.name}</span>
       <span class="card-right"><span class="card-tag">${o.cls.split(" / ")[0]}</span><span class="xcue">›</span></span></div>
-    <div class="card-sub">${o.desig} · discovered ${o.year}</div>
+    <div class="card-sub">${o.desig} · found ${fmtDate(o.disc)}</div>
+    <div class="card-by">Found by ${o.foundBy}</div>
     <div class="metrics">${mtr("Speed today",speedNow(o).toFixed(0)+" km/s")+mtr("Sun distance",sunDist(o).toFixed(1)+" AU")}</div>
     <div class="traits">${o.traits}${cite(...o.src)}</div>
     <div class="card-expert">
@@ -803,7 +841,7 @@ function renderChart(){
   /* Two aligned tracks on one time axis:
      top — observation-window Gantt (what happened);
      bottom — discovery rate with ITS OWN labeled axis (what's expected). */
-  const W=Math.round(Math.max(440,Math.min(760,(stage.clientWidth||760)-32))),H=W<600?280:236,P={t:8,r:16,b:20,l:W<600?84:96};
+  const W=Math.round(Math.max(440,Math.min(1200,(stage.clientWidth||760)-32))),H=W<600?280:(W>900?250:236),P={t:8,r:16,b:20,l:W<600?84:96};
   const x0=2013.5,x1=2031,pw=W-P.l-P.r;
   const ganttH=112, trackGap=26;
   const rate0=P.t+ganttH+trackGap, rateH=H-P.b-rate0;
@@ -813,7 +851,7 @@ function renderChart(){
   const add=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;svg.appendChild(n);return n;};
   // era band spans both tracks
   add("rect",{class:"era",x:X(NOWY),y:P.t,width:W-P.r-X(NOWY),height:H-P.t-P.b});
-  add("text",{class:"eral",x:X(NOWY)+6,y:P.t+11},"RUBIN / LSST ERA →");
+  add("text",{class:"eral",x:X(NOWY)+6,y:P.t+11},"Rubin survey era →");
   // shared year ticks (bottom) + sparse gridlines through both tracks
   for(let yr=2015;yr<=2030;yr+=5)add("line",{class:"gl",x1:X(yr),y1:P.t,x2:X(yr),y2:H-P.b});
   for(let yr=2014;yr<=2030;yr+=2)add("text",{class:"tl",x:X(yr),y:H-P.b+14,"text-anchor":"middle"},"'"+String(yr).slice(2));
@@ -848,7 +886,7 @@ function renderChart(){
   });
 
   /* — track 2: discovery rate, fully labeled — */
-  add("text",{class:"eral",x:P.l,y:rate0-8,fill:"#a3a3b2"},"DISCOVERY RATE — confirmed ISOs per year");
+  add("text",{class:"eral",x:P.l,y:rate0-8,fill:"#a3a3b2"},"Discoveries per year");
   const RMAX=6,rateY=r=>rate0+rateH-(r/RMAX)*rateH;
   [0,3,6].forEach(r=>{
     add("line",{x1:P.l-4,y1:rateY(r),x2:W-P.r,y2:rateY(r),stroke:"#20202b","stroke-dasharray":r?"2 4":"none"});
@@ -872,26 +910,10 @@ function renderChart(){
   add("text",{class:"nowt",x:X(NOWY)+4,y:H-P.b+14},"now");
   stage.appendChild(svg);
   stage.insertAdjacentHTML("beforeend",`<div class="chart-stats">
-    <div class="cstat"><span class="cstat-v">1 / ~${cadence} yr</span><span class="cstat-l">Historic cadence · ${ISO.length} in ${Math.round(span)} yr</span></div>
-    <div class="cstat"><span class="cstat-v accent">~1–5 / yr</span><span class="cstat-l">Rubin-era estimates${cite("s-dorsey","s-hoover")}</span></div>
+    <div class="cstat"><span class="cstat-v">29 Jun 2026</span><span class="cstat-l">Rubin's 10-year survey began${cite("s-rubin-start")}</span></div>
+    <div class="cstat"><span class="cstat-v">1 every ~${cadence} yrs</span><span class="cstat-l">so far · ${ISO.length} found in ${Math.round(span)} years</span></div>
+    <div class="cstat"><span class="cstat-v accent">~1–5 a year</span><span class="cstat-l">expected with Rubin${cite("s-dorsey","s-hoover")}</span></div>
   </div>`);
-}
-
-/* ============ INSTRUMENTS ============ */
-function renderInstruments(){
-  const box=$("#instruments"); box.innerHTML="";
-  INST.forEach(i=>{
-    const el=document.createElement("article");el.className="inst";
-    el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-expanded","false");
-    el.innerHTML=`<div class="inst-top"><span class="inst-name">${i.name}</span>
-        <span class="inst-right"><span class="inst-type">${i.type}</span><span class="xcue">›</span></span></div>
-      <p class="inst-desc">${i.desc}</p>
-      <div class="inst-exp"><span>Site <b>${i.site}</b></span><span>Aperture <b>${i.ap}</b></span><span>Role <b>${i.role}</b></span></div>`;
-    const tg=()=>{const on=el.classList.toggle("expanded");el.setAttribute("aria-expanded",String(on));};
-    el.addEventListener("click",tg);
-    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tg();}});
-    box.appendChild(el);
-  });
 }
 
 /* ============ SELECTION / READOUT / LEGEND ============ */
@@ -1471,7 +1493,7 @@ function renderFallback(){
 /* ============ INIT ============ */
 function startClock(){const t=()=>$("#s-clock").textContent=new Date().toISOString().slice(11,19);t();setInterval(t,1000);}
 function init(){
-  renderHero();renderCatalog();renderChart();renderInstruments();renderLegend();renderTable();renderNews();renderSources();updateReadout();
+  renderHero();renderCatalog();renderChart();renderLegend();renderTable();renderNews();renderSources();updateReadout();
   document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view)));
   $("#galactic-toggle").addEventListener("click",toggleGalactic);
   $("#flyby-btn").addEventListener("click",()=>{
