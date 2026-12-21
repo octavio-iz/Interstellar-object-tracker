@@ -114,7 +114,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
   padding:10px 14px;background:rgba(13,13,18,.72);border:1px solid rgba(255,255,255,.08);
   border-radius:10px;backdrop-filter:blur(14px);}
 .scrub.on{display:flex;}
-.scrub-play{flex-shrink:0;width:32px;height:32px;border-radius:8px;border:1px solid var(--hair);
+.scrub-play{flex-shrink:0;width:auto;min-width:32px;padding:0 10px;white-space:nowrap;height:32px;border-radius:8px;border:1px solid var(--hair);
   background:var(--panel-2);color:var(--text);cursor:pointer;font-size:12px;line-height:1;}
 .scrub-play:hover{border-color:var(--mid);}
 .scrub-play:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -212,6 +212,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body
 /* ============ CHART ============ */
 .chart-stage{flex:1;min-height:0;padding:12px var(--s2);display:flex;flex-direction:column;gap:10px;}
 .chart-stage svg{width:100%;flex:1;min-height:0;display:block;overflow:visible;}
+.chart-stage.wide{flex-direction:row;align-items:stretch;gap:24px;}
+.chart-stage.wide svg{width:auto;min-width:0;}
+.chart-stage.wide .chart-stats{flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;width:226px;flex-shrink:0;}
 .chart-stats{display:flex;gap:var(--s3);flex-shrink:0;align-items:flex-end;}
 .cstat{display:flex;flex-direction:column;}
 .cstat-v{font-family:var(--font-mono);font-size:21px;font-weight:500;line-height:1.05;}
@@ -469,7 +472,7 @@ sup.cite a,.news-src a,.src-list a,.data-note a{color:#64d2ff;}
     </nav>
     <div class="mh-meta">
       <div class="sync" id="sync-pill" title="Where the orbit data comes from"><span class="dot" id="sync-dot"></span><span id="sync-txt">Orbits from JPL · checked 20 Dec 2026</span></div>
-      <div class="clock"><small>UTC</small><span id="s-clock">--:--:--</span></div>
+      <div class="clock"><small>UTC</small><span id="s-clock"></span></div>
     </div>
   </header>
 
@@ -482,7 +485,7 @@ sup.cite a,.news-src a,.src-list a,.data-note a{color:#64d2ff;}
       <section class="panel p-map" aria-label="Orbital trajectory map">
         <div class="p-head"><span class="eyebrow">Their paths through the solar system</span><span class="eyebrow dim">How we know they came from other stars: their orbits are too fast for the Sun to hold</span></div>
         <div class="map-stage">
-          <canvas id="scene"></canvas>
+          <canvas id="scene" tabindex="0" aria-label="3D map of the three orbits. Arrow keys turn it, plus and minus zoom, 0 recenters."></canvas>
           <div class="map-ctrl">
             <button class="tbtn" id="flyby-btn" hidden>▶ Flyby</button>
             <button class="tbtn tbtn-icon" id="recenter-btn" title="Recenter camera" aria-label="Recenter camera">
@@ -492,34 +495,36 @@ sup.cite a,.news-src a,.src-list a,.data-note a{color:#64d2ff;}
                 <path d="M8 0.6v2.6M8 12.8v2.6M0.6 8h2.6M12.8 8h2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
               </svg>
             </button>
-            <button class="tbtn" id="galactic-toggle" aria-pressed="false">Galactic frame</button>
+            <button class="tbtn tbtn-icon" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            <button class="tbtn tbtn-icon" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button class="tbtn" id="galactic-toggle" aria-pressed="false" title="Tilts the map to the Milky Way's disk, so you can see which way each object came from">Galactic frame</button>
           </div>
           <div class="flyby-hud" id="flyby-hud" aria-live="polite"></div>
           <div class="map-legend" id="legend"></div>
           <div class="map-readout" id="readout"><span class="ro-hint">Select an object to track its arc</span></div>
           <div class="scrub" id="scrub">
-            <button class="scrub-play" id="scrub-play" aria-label="Pause flyby">❚❚</button>
+            <button class="scrub-play" id="scrub-play" aria-label="Pause flyby">❚❚ Pause</button>
             <div class="scrub-track">
               <input type="range" class="scrub-range" id="scrub-range" min="0" max="1000" value="0" aria-label="Flyby timeline" />
               <div class="scrub-ticks" id="scrub-ticks"></div>
             </div>
             <span class="scrub-date" id="scrub-date">—</span>
           </div>
-          <div class="map-hint" id="map-hint">drag to tilt · scroll or pinch to zoom</div>
+          <div class="map-hint" id="map-hint">drag or arrow keys to turn · scroll or + − to zoom</div>
           <div class="touch-hint" id="touch-hint">Use two fingers to rotate the map</div>
           <div class="map-fallback" id="map-fallback" aria-hidden="true"></div>
-          <div class="map-lost" id="map-lost">Graphics context was released by the browser.<br>Restoring…</div>
+          <div class="map-lost" id="map-lost" role="status">The 3D map paused while your browser freed up memory.<br>Bringing it back…</div>
         </div>
         <div class="legend-m" id="legend-m"></div>
       </section>
 
       <aside class="panel p-watch" aria-label="Watchlist">
-        <div class="p-head"><span class="eyebrow">Watchlist</span><span class="eyebrow dim" id="watch-count">—</span></div>
+        <div class="p-head"><span class="eyebrow">Watchlist</span><span class="eyebrow dim" id="watch-count">3 confirmed · 2 candidates</span></div>
         <div class="scroll" id="catalog"></div>
       </aside>
 
       <section class="panel p-chart" aria-label="Discovery timeline">
-        <div class="p-head"><span class="eyebrow">3 found in 8 years. Rubin could find 1 to 5 a year.</span></div>
+        <div class="p-head"><span class="eyebrow">3 found from 2017 to 2025. Rubin could find 6 to 51 in its 10 years.</span></div>
         <div class="chart-stage" id="chart"></div>
       </section>
 
@@ -529,7 +534,7 @@ sup.cite a,.news-src a,.src-list a,.data-note a{color:#64d2ff;}
   <!-- DATA -->
   <main class="view" id="view-data">
     <section class="panel" style="flex:1;">
-      <div class="p-head"><span class="eyebrow">Orbital elements — all objects</span><span class="eyebrow dim">Heliocentric ecliptic J2000</span></div>
+      <div class="p-head"><span class="eyebrow">Orbital elements — all objects</span><span class="eyebrow dim">Angles measured around the Sun, from the plane of Earth's orbit (J2000)</span></div>
       <div class="data-wrap"><table class="elements" id="elements-table"></table>
         <p class="data-note" id="data-note"></p>
       </div>
@@ -568,6 +573,7 @@ const AU=10, R_MAX=150, SAMP=260;
 const MU=2.9591220828559093e-4;
 const J2000=Date.UTC(2000,0,1,12)/86400000+2440587.5;
 const jd=d=>d.getTime()/86400000+2440587.5;
+const tpDate=o=>new Date(o.tpT||o.tp+"T00:00:00Z");  // JPL gives 3I perihelion as 29.495 Oct 2025 (11:53 UTC)
 const NOW_JD=jd(new Date());
 
 /* ============ DATA — true orbital elements (JPL solutions) ============ */
@@ -585,7 +591,7 @@ const ISO=[
    origin:"Cassiopeia",
    traits:"The first interstellar comet, found by an amateur. Far richer in carbon monoxide than our comets. Nucleus 0.4 km or less.", src:["s-2i"] },
  { id:"3I", name:"3I/ATLAS", desig:"C/2025 N1", year:2025,
-   e:6.1414, q:1.3565, inc:175.12, Om:322.17, w:128.02, tp:"2025-10-29",
+   e:6.1414, q:1.3565, inc:175.12, Om:322.17, w:128.02, tp:"2025-10-29", tpT:"2025-10-29T11:53:10Z",
    disc:"2025-07-01", lastObs:null, by:"ATLAS, Río Hurtado, Chile", foundBy:"the ATLAS survey, Chile",
    cls:"Comet", vinf:58.0, color:0x35e07f, hex:"#35e07f", hid:"C/2025 N1",
    origin:"Sagittarius (galactic center)", galOut:"outbound 51 km/s", galUp:"+18.5 km/s (upward)", dep:"toward Gemini",
@@ -617,7 +623,7 @@ const SOURCES=[
  {id:"s-bnl", t:"“Rubin Observatory launches real-time discovery machine for monitoring the night sky”", p:"Brookhaven National Laboratory, 18 Mar 2026", u:""},
  {id:"s-forum", t:"“Potential interstellar visitor found in April–May 2026 LSST data” and replies", p:"Rubin Community forum, 9–13 Jun 2026", u:"https://community.lsst.org/t/potential-interstellar-visitor-found-in-april-may-2026-lsst-data/12113"},
  {id:"s-dorsey", t:"Dorsey, Hopkins, Bannister et al., “The visibility of the Ōtautahi–Oxford interstellar object population model in LSST”", p:"arXiv:2502.16741 (2025): 6–51 objects over the 10-year survey", u:"https://arxiv.org/abs/2502.16741"},
- {id:"s-hoover", t:"Hoover et al. (2022), LSST interstellar object detection rates: 0.9–1.9 a year, as lower limits", p:"The Planetary Science Journal, 2022", u:""},
+ {id:"s-hoover", t:"Hoover, Seligman & Payne, “The population of interstellar objects detectable with the LSST and accessible for in situ rendezvous”", p:"The Planetary Science Journal (2022): of order 15 over the 10-year survey", u:"https://iopscience.iop.org/article/10.3847/PSJ/ac58fe"},
  {id:"s-1i", t:"1I/ʻOumuamua: orbit, discovery and size", p:"Wikipedia summary of JPL SBDB and discovery papers", u:"https://en.wikipedia.org/wiki/%CA%BBOumuamua"},
  {id:"s-micheli", t:"Micheli et al., “Non-gravitational acceleration in the trajectory of 1I/2017 U1 (ʻOumuamua)”", p:"Nature 559 (27 Jun 2018)", u:"https://www.nature.com/articles/s41586-018-0254-4"},
  {id:"s-bergner", t:"Bergner & Seligman, “Acceleration of 1I/ʻOumuamua from radiolytically produced H₂ in H₂O ice”", p:"Nature 615 (22 Mar 2023)", u:"https://www.nature.com/articles/s41586-022-05687-w"},
@@ -665,7 +671,7 @@ function solveH(M,e){
 }
 function trueAnomAt(o,t){
   const a=o.q/(1-o.e), n=Math.sqrt(MU/Math.pow(-a,3));
-  const M=n*(t-jd(new Date(o.tp+"T00:00:00Z")));
+  const M=n*(t-jd(tpDate(o)));
   const H=solveH(M,o.e);
   return 2*Math.atan(Math.sqrt((o.e+1)/(o.e-1))*Math.tanh(H/2));
 }
@@ -703,7 +709,7 @@ function thetaToJD(o,th){
   const H=2*Math.atanh(Math.min(.999999,Math.sqrt((o.e-1)/(o.e+1))*Math.tan(th/2)));
   const M=o.e*Math.sinh(H)-H;
   const a=o.q/(1-o.e), n=Math.sqrt(MU/Math.pow(-a,3));
-  return jd(new Date(o.tp+"T00:00:00Z"))+M/n;
+  return jd(tpDate(o))+M/n;
 }
 const PLANETS=[
  { name:"Mercury", au:0.387, L0:252.251, n:4.09234 },
@@ -720,7 +726,7 @@ const planetPos=p=>planetPosAt(p,NOW_JD);
 const sunDist=o=>orbitPoint(o,trueAnomAt(o,NOW_JD)).r;
 /* Speed today from vis-viva: v² = μ(2/r − 1/a), with a < 0 for a hyperbola. 1 AU/day = 1731.457 km/s. */
 const speedNow=o=>{const r=sunDist(o),a=o.q/(1-o.e);return Math.sqrt(MU*(2/r-1/a))*1731.457;};
-const statusOf=o=>o.lastObs?"Departed — too faint to see":(NOW_JD>jd(new Date(o.tp+"T00:00:00Z"))?"Outbound — post-perihelion":"Inbound — pre-perihelion");
+const statusOf=o=>o.lastObs?"Departed — too faint to see":(NOW_JD>jd(tpDate(o))?"Outbound — post-perihelion":"Inbound — pre-perihelion");
 
 /* ============ HERO ============ */
 /* Which solar-system landmark has it passed? Computed, not hardcoded, so the
@@ -763,7 +769,7 @@ function renderHero(){
     <div class="hero-dep" aria-label="The other two, and what comes next">
       ${departed.map(d=>`<span class="chip"><span class="sw" style="background:${d.hex}"></span>${d.name.split("/")[1]||d.name} · ${sunDist(d).toFixed(0)} AU out</span>`).join("")}
       <span class="chip">No fourth visitor confirmed yet (checked 20 Dec 2026)</span>
-      <span class="chip chip-rubin">Rubin could find 1 to 5 a year${cite("s-dorsey","s-hoover")}</span>
+      <span class="chip chip-rubin">Rubin could find 6 to 51 in 10 years${cite("s-dorsey","s-hoover")}</span>
     </div>`;
 }
 
@@ -887,7 +893,7 @@ function renderNews(){
   box.innerHTML=
    `<div class="watchbox"><span class="dot ok"></span>
      <div><div class="wb-t">Arrival watch: no fourth interstellar object confirmed as of 20 Dec 2026</div>
-     <div class="wb-s">Rubin is in the first year of its 10-year survey. Published estimates expect it to find about 1 to 5 a year.${cite("s-dorsey","s-hoover")}</div></div></div>`+
+     <div class="wb-s">Rubin is in the first year of its 10-year survey. Published estimates range from about 6 to 51 over those 10 years.${cite("s-dorsey","s-hoover")}</div></div></div>`+
    NEWS.map(n=>`<article class="news"><div class="news-date">${n.label||fmtDate(n.d)} · ${n.obj==="R"?"Rubin":n.obj}</div>
      <div class="news-t"><span class="news-obj" style="background:${hex(n.obj)}"></span>${n.t}</div>
      <div class="news-b">${n.b}</div>
@@ -897,7 +903,7 @@ function renderNews(){
 /* ============ SOURCES TAB ============ */
 function renderSources(){
   $("#sources").innerHTML=`<div class="method"><h2 class="src-h">How this page works</h2>
-    <div class="mcard"><b>Computed in your browser</b>Distances, speeds and map positions are worked out for today from each object's published orbit (two-body hyperbolic Kepler equation, solved by Newton's method). Planets use approximate circular orbits.</div>
+    <div class="mcard"><b>Computed in your browser</b>Distances, speeds and map positions are worked out for today from each object's published orbit (two-body hyperbolic Kepler equation, solved by Newton's method). Planets use approximate circular orbits. As a check, on 1 Dec 2026 this method puts 3I at 13.90 AU from the Sun; the JPL-based table it comes from lists 13.893 AU.${cite("s-jpl3i")} It leaves out Jupiter's small pull when 3I passed it on 16 Mar 2026.</div>
     <div class="mcard"><b>Checked by hand</b>News, Rubin figures and rate estimates were checked against the sources on 20 Dec 2026. They are not a live feed, so a new object appears only when the page is updated.</div>
     <div class="mcard"><b>Rules</b>Primary sources first: JPL, the Minor Planet Center, NASA, ESA, ESO, Rubin and the papers. Unconfirmed claims are labelled as candidates.</div>
     </div>
@@ -920,9 +926,10 @@ function renderChart(){
   /* Two aligned tracks on one time axis:
      top — observation-window Gantt (what happened);
      bottom — discovery rate with ITS OWN labeled axis (what's expected). */
-  const W=Math.round(Math.max(440,(stage.clientWidth||760)-32)),H=W<600?280:(innerWidth<=1120?260:Math.round(Math.max(220,Math.min(380,(stage.clientHeight||300)-74)))),P={t:8,r:16,b:20,l:W<600?84:96};
+  const wide=innerWidth>1120; stage.classList.toggle("wide",wide);
+  const W=Math.round(Math.max(440,(stage.clientWidth||760)-32-(wide?250:0))),H=W<600?280:(!wide?260:Math.round(Math.max(200,Math.min(380,(stage.clientHeight||300)-24)))),P={t:8,r:16,b:20,l:W<600?84:96};
   const x0=2013.5,x1=2031,pw=W-P.l-P.r;
-  const ganttH=112, trackGap=26;
+  const ganttH=wide?Math.round(Math.min(112,Math.max(84,H*.48))):112, trackGap=wide?22:26;
   const rate0=P.t+ganttH+trackGap, rateH=H-P.b-rate0;
   const X=yr=>P.l+((yr-x0)/(x1-x0))*pw;
   const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
@@ -975,9 +982,9 @@ function renderChart(){
   // historic: measured rate ≈0.4/yr (3 discoveries over ~8 yr)
   add("path",{d:`M${X(x0)},${rateY(.4)} L${X(NOWY)},${rateY(.4)}`,fill:"none",stroke:"#7fd4ff",opacity:.6,"stroke-width":1.6});
   add("text",{class:"ratetk",x:X(2016.4),y:rateY(.4)-5,fill:"#7fd4ff"},"measured ≈0.4/yr");
-  // published estimates: Dorsey et al. 2025 ≈0.6–5.1/yr; Hoover et al. 2022 0.9–1.9/yr (lower limits)
+  // published estimates: Dorsey et al. 2025, 6–51 in 10 yr (≈0.6–5.1/yr); Hoover et al. 2022, ~15 in 10 yr (≈1.5/yr, dashed)
   const est=top=>r=>r<=NOWY?0.4:0.4+Math.min(1,(r-NOWY)/1.5)*(top-0.4);
-  const mid=est(1.9),hi=est(5.1),lo=est(0.6);
+  const mid=est(1.5),hi=est(5.1),lo=est(0.6);
   let band="M";for(let yr=NOWY;yr<=x1;yr+=.5)band+=(band.length>1?"L":"")+X(yr).toFixed(1)+","+rateY(hi(yr)).toFixed(1)+" ";
   for(let yr=x1;yr>=NOWY;yr-=.5)band+="L"+X(yr).toFixed(1)+","+rateY(lo(yr)).toFixed(1)+" ";
   add("path",{d:band+"Z",fill:"#7fd4ff",opacity:.09});
@@ -991,8 +998,8 @@ function renderChart(){
   stage.appendChild(svg);
   stage.insertAdjacentHTML("beforeend",`<div class="chart-stats">
     <div class="cstat"><span class="cstat-v">29 Jun 2026</span><span class="cstat-l">Rubin's 10-year survey began${cite("s-rubin-start")}</span></div>
-    <div class="cstat"><span class="cstat-v">1 every ~${cadence} yrs</span><span class="cstat-l">so far · ${ISO.length} found in ${Math.round(span)} years</span></div>
-    <div class="cstat"><span class="cstat-v accent">~1–5 a year</span><span class="cstat-l">expected with Rubin${cite("s-dorsey","s-hoover")}</span></div>
+    <div class="cstat"><span class="cstat-v">1 every ~${cadence} yrs</span><span class="cstat-l">so far · ${ISO.length} found 2017 to 2025</span></div>
+    <div class="cstat"><span class="cstat-v accent">~0.6–5 a year</span><span class="cstat-l">expected with Rubin${cite("s-dorsey","s-hoover")}</span></div>
   </div>`);
 }
 
@@ -1273,7 +1280,7 @@ const Map3D=(()=>{
   function computeEvents(o,t0,t1){
     // Closest approach to Sun (perihelion) + each planet, minimized over the transit.
     const ev=[];
-    const tpJ=jd(new Date(o.tp+"T00:00:00Z"));
+    const tpJ=jd(tpDate(o));
     if(tpJ>t0&&tpJ<t1)ev.push({name:"Sun (perihelion)",t:tpJ,d:o.q});
     PLANETS.forEach(p=>{
       let best={d:1e9,t:0};
@@ -1293,7 +1300,7 @@ const Map3D=(()=>{
     const arc=arcs.find(a=>a.id===id); if(!arc)return;
     stopFlyby();
     const o=arc.o;
-    sim.on=true; sim.arc=arc; sim.playing=true;
+    sim.on=true; sim.arc=arc; sim.playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;  // reduced motion: start paused
     sim.t0=thetaToJD(o,arc.tr.th0); sim.t1=thetaToJD(o,arc.tr.th1);
     sim.cur=sim.t0; sim.startMs=performance.now();
     sim.events=computeEvents(o,sim.t0,sim.t1);
@@ -1335,7 +1342,7 @@ const Map3D=(()=>{
   }
   function setPlayBtn(){
     const b=$("#scrub-play"); if(!b)return;
-    b.textContent=sim.playing?"❚❚":"▶";
+    b.textContent=sim.playing?"❚❚ Pause":"▶ Play";
     b.setAttribute("aria-label",sim.playing?"Pause flyby":"Play flyby");
   }
   function seekFlyby(t){
@@ -1424,8 +1431,24 @@ const Map3D=(()=>{
     canvas.addEventListener("wheel",e=>{e.preventDefault();cam.radius=Math.max(40,Math.min(700,cam.radius+e.deltaY*.18));invalidate();},{passive:false});
     // Match the on-screen hint to the input the device actually has.
     if(matchMedia("(hover: none)").matches){
-      const mh=$("#map-hint"); if(mh)mh.textContent="two fingers to rotate · pinch to zoom";
+      const mh=$("#map-hint"); if(mh)mh.textContent="two fingers to rotate · pinch or + − to zoom";
     }
+    bindKeys();
+  }
+  function zoom(f){cam.radius=Math.max(40,Math.min(700,cam.radius*f));invalidate();}
+  function bindKeys(){
+    canvas.addEventListener("keydown",e=>{
+      const k=e.key;let used=true;
+      if(k==="ArrowLeft")cam.theta+=.12;
+      else if(k==="ArrowRight")cam.theta-=.12;
+      else if(k==="ArrowUp")cam.phi=Math.max(.15,cam.phi-.1);
+      else if(k==="ArrowDown")cam.phi=Math.min(Math.PI-.15,cam.phi+.1);
+      else if(k==="+"||k==="=")return zoom(.85),e.preventDefault();
+      else if(k==="-"||k==="_")return zoom(1/.85),e.preventDefault();
+      else if(k==="0")return startRecenter(),e.preventDefault();
+      else used=false;
+      if(used){e.preventDefault();invalidate();}
+    });
   }
   function resize(){const w=stage.clientWidth||1,h=stage.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();invalidate();}
 
@@ -1459,16 +1482,25 @@ const Map3D=(()=>{
   /* ---------- WebGL context loss / restore ----------
      Mobile browsers reclaim GPU memory from backgrounded tabs. Without this the
      canvas goes permanently blank and only a hard refresh brings it back. */
-  let contextLost=false;
+  let contextLost=false, lostTimer=null;
+  function goFlat(){
+    const el=$("#map-lost"); if(el)el.classList.remove("show");
+    canvas.style.display="none";
+    renderFallback("2D view · the 3D map stopped; reload the page to try it again");
+  }
   function bindContextRecovery(){
     canvas.addEventListener("webglcontextlost",e=>{
       e.preventDefault();              // required, or the context is never restored
       contextLost=true;
       stopFlyby();
       const el=$("#map-lost"); if(el)el.classList.add("show");
+      clearTimeout(lostTimer);
+      lostTimer=setTimeout(()=>{if(contextLost)goFlat();},4000);   // don't leave people waiting: show the 2D map
       console.warn("[map] WebGL context lost — awaiting restore");
     },false);
     canvas.addEventListener("webglcontextrestored",()=>{
+      clearTimeout(lostTimer);
+      if(window.MAP2D)return;          // already switched to the 2D map
       try{
         renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
         renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -1479,8 +1511,7 @@ const Map3D=(()=>{
         console.info("[map] WebGL context restored — scene rebuilt");
       }catch(err){
         console.error("[map] restore failed:",err);
-        const el=$("#map-lost");
-        if(el)el.innerHTML="Graphics context could not be restored.<br>Please reload the page.";
+        goFlat();
       }
     },false);
   }
@@ -1504,7 +1535,7 @@ const Map3D=(()=>{
     if(f>=1)recenter.on=false;
   }
 
-  return { init, highlight, setGalactic, startFlyby, stopFlyby, flying, scrubTo, togglePlay, startRecenter, invalidate,
+  return { init, highlight, setGalactic, startFlyby, stopFlyby, flying, scrubTo, togglePlay, startRecenter, invalidate, zoom,
            kick:()=>{if(renderer)resize();} };
 })();
 
@@ -1551,7 +1582,7 @@ function eclXY(o,th){
   const cO=Math.cos(o.Om*D2R),sO=Math.sin(o.Om*D2R),ci=Math.cos(o.inc*D2R),cw=Math.cos(o.w*D2R),sw=Math.sin(o.w*D2R);
   return {x:(cO*cw-sO*sw*ci)*xp+(-cO*sw-sO*cw*ci)*yp, y:(sO*cw+cO*sw*ci)*xp+(-sO*sw+cO*cw*ci)*yp, r};
 }
-function renderFallback(){
+function renderFallback(note){
   const box=$("#map-fallback"); if(!box)return;
   const S=400,c=S/2,R=17,k=(c-14)/R,P=(x,y)=>`${(c+x*k).toFixed(1)},${(c-y*k).toFixed(1)}`;
   let g=`<rect width="${S}" height="${S}" fill="transparent"/>`;
@@ -1565,9 +1596,9 @@ function renderFallback(){
     g+=`<path d="${d}" fill="none" stroke="${o.hex}" stroke-width="1.8" opacity=".9"/>`;
     if(now.r<R){g+=`<circle cx="${P(now.x,now.y).split(",")[0]}" cy="${P(now.x,now.y).split(",")[1]}" r="4.5" fill="${o.hex}" stroke="#0d0d12" stroke-width="1.5"/><text x="${c+now.x*k+8}" y="${c-now.y*k+4}" fill="${o.hex}" font-size="11" font-family="JetBrains Mono,monospace">${o.id} today</text>`;}
   });
-  box.innerHTML=`<svg viewBox="0 0 ${S} ${S}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down map of the three interstellar objects' paths through the inner solar system">${g}</svg><div class="fb-note">2D view · your browser can't show the 3D map</div>`;
+  box.innerHTML=`<svg viewBox="0 0 ${S} ${S}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down map of the three interstellar objects' paths through the inner solar system">${g}</svg><div class="fb-note">${note||"2D view · your browser can't show the 3D map"}</div>`;
   window.MAP2D=true; box.classList.add("on"); box.removeAttribute("aria-hidden");
-  ["#map-hint","#touch-hint","#galactic-toggle","#recenter-btn","#legend","#legend-m","#readout"].forEach(s=>{const n=$(s);if(n)n.style.display="none";});
+  ["#map-hint","#touch-hint","#galactic-toggle","#recenter-btn","#zoom-in","#zoom-out","#flyby-btn","#scrub","#legend","#legend-m","#readout"].forEach(s=>{const n=$(s);if(n)n.style.display="none";});
 }
 
 /* ============ INIT ============ */
@@ -1582,6 +1613,8 @@ function init(){
     else if(state.selected)Map3D.startFlyby(state.selected);
   });
   $("#recenter-btn").addEventListener("click",()=>Map3D.startRecenter());
+  $("#zoom-in").addEventListener("click",()=>Map3D.zoom(.8));
+  $("#zoom-out").addEventListener("click",()=>Map3D.zoom(1/.8));
   $("#scrub-play").addEventListener("click",()=>Map3D.togglePlay());
   $("#scrub-range").addEventListener("input",e=>Map3D.scrubTo(e.target.value/1000));
   // Debounced: the observer fires every frame during a drag-resize otherwise.
