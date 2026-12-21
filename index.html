@@ -851,7 +851,8 @@ function renderChart(){
   const add=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;svg.appendChild(n);return n;};
   // era band spans both tracks
   add("rect",{class:"era",x:X(NOWY),y:P.t,width:W-P.r-X(NOWY),height:H-P.t-P.b});
-  add("text",{class:"eral",x:X(NOWY)+6,y:P.t+11},"Rubin survey era →");
+  const narrow=W<600;
+  add("text",narrow?{class:"eral",x:X(NOWY)-6,y:P.t+ganttH*(ISO.length+.5)/(ISO.length+1)+4,"text-anchor":"end"}:{class:"eral",x:X(NOWY)+6,y:P.t+11},"Rubin survey era →");
   // shared year ticks (bottom) + sparse gridlines through both tracks
   for(let yr=2015;yr<=2030;yr+=5)add("line",{class:"gl",x1:X(yr),y1:P.t,x2:X(yr),y2:H-P.b});
   for(let yr=2014;yr<=2030;yr+=2)add("text",{class:"tl",x:X(yr),y:H-P.b+14,"text-anchor":"middle"},"'"+String(yr).slice(2));
@@ -907,7 +908,7 @@ function renderChart(){
 
   // "now" line spans both tracks
   add("line",{class:"nowl",x1:X(NOWY),y1:P.t-2,x2:X(NOWY),y2:H-P.b});
-  add("text",{class:"nowt",x:X(NOWY)+4,y:H-P.b+14},"now");
+  add("text",narrow?{class:"nowt",x:X(NOWY)+4,y:rate0-8}:{class:"nowt",x:X(NOWY)+4,y:H-P.b+14},"now");
   stage.appendChild(svg);
   stage.insertAdjacentHTML("beforeend",`<div class="chart-stats">
     <div class="cstat"><span class="cstat-v">29 Jun 2026</span><span class="cstat-l">Rubin's 10-year survey began${cite("s-rubin-start")}</span></div>
