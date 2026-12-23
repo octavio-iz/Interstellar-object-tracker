@@ -402,6 +402,9 @@ body{background:var(--bg);background-image:none;letter-spacing:-.005em;}
 .tbtn.on{color:var(--gal);border-color:color-mix(in srgb,var(--gal) 50%,transparent);background:rgba(191,90,242,.16);}
 .map-legend,.map-readout,.flyby-hud,.scrub{border-radius:12px;}
 .map-lost{background:rgba(0,0,0,.86);}
+/* darker map (preview, 23 Dec 2026): the map sits on a deeper black than its
+   panel, so the bright object paths stand out and the map reads as its own space */
+.map-stage{background:radial-gradient(120% 100% at 50% 45%,#0b0b0f 0%,#050507 75%);border-top:.5px solid var(--soft);}
 /* focus ring in the system accent */
 .tab:focus-visible,.tbtn:focus-visible,.card:focus-visible,.chart-hit:focus-visible,.rule-btn:focus-visible,sup.cite a:focus-visible{outline:2px solid #0a84ff;outline-offset:2px;}
 /* links and citations in system blue */
@@ -1108,7 +1111,7 @@ const Map3D=(()=>{
   /* Everything in the scene graph, rebuildable from scratch after a context loss. */
   function buildScene(){
     arcs.length=0; planets.length=0;
-    scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0d0d12,0.0016);
+    scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x08080b,0.0016);
     camera=new THREE.PerspectiveCamera(52,1,0.1,4000);
     scene.add(new THREE.AmbientLight(0xffffff,.6));
 
@@ -1142,7 +1145,7 @@ const Map3D=(()=>{
       const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
         new THREE.LineDashedMaterial({color:0x33394a,transparent:true,opacity:.5,dashSize:2,gapSize:5}));
       line.computeLineDistances();scene.add(line);
-      const lbl=makeLabel(au+" AU","#6e7486",24);
+      const lbl=makeLabel(au+" AU","#7a8094",24);
       lbl.position.set(r*Math.cos(-0.62),0,r*Math.sin(-0.62));scene.add(lbl);
     });
   }
