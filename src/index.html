@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-tab="map">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interstellar Object Tracker</title>
+<meta name="description" content="A true-scale map of the three confirmed interstellar objects, 1I/ʻOumuamua, 2I/Borisov and 3I/ATLAS: where they came from, where they are today, and how many more astronomers expect to find.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111317">
+<link rel="canonical" href="https://octavio-iz.github.io/Interstellar-object-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://octavio-iz.github.io/Interstellar-object-tracker/">
+<meta property="og:title" content="Interstellar Object Tracker">
+<meta property="og:description" content="Three objects from other stars have crossed our solar system. See their real paths, where each one is today, and how many more astronomers expect to find.">
+<meta property="og:image" content="https://octavio-iz.github.io/Interstellar-object-tracker/docs/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A map of the solar system from above, with the curved paths of 1I/ʻOumuamua, 2I/Borisov and 3I/ATLAS crossing it">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B1017'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23E8EDF1'/%3E%3Cpath d='M2 8Q18 12 28 30' fill='none' stroke='%23F2788A' stroke-width='3'/%3E%3C/svg%3E">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<a class="sr skip" href="#main">Skip to the page</a>
+<header>
+<h1>Interstellar Object Tracker</h1>
+<nav role="tablist" aria-label="Sections">
+<button role="tab" id="t-map" aria-controls="v-map" aria-selected="true">Map</button>
+<button role="tab" id="t-explained" aria-controls="v-explained" aria-selected="false" tabindex="-1">Explained</button>
+<button role="tab" id="t-data" aria-controls="v-data" aria-selected="false" tabindex="-1">Data</button>
+<button role="tab" id="t-news" aria-controls="v-news" aria-selected="false" tabindex="-1">News</button>
+<button role="tab" id="t-sources" aria-controls="v-sources" aria-selected="false" tabindex="-1">Sources</button>
+</nav>
+</header>
+<noscript><p style="padding:24px;font-size:18px">This page draws its map with JavaScript, which is off. In short: three objects from other stars have been confirmed, 1I/ʻOumuamua (2017), 2I/Borisov (2019) and 3I/ATLAS (2025). All three are leaving the solar system for good.</p></noscript>
+<main id="main">
+<section role="tabpanel" id="v-map" aria-labelledby="t-map">
+ <div id="stage">
+  <canvas id="sky" tabindex="0" role="img" aria-describedby="maphelp"></canvas>
+  <p id="maphelp" class="sr">Arrow keys turn the map. Plus and minus zoom. Zero puts it back. All the numbers are also in the Data tab.</p>
+  <div class="ctl" id="ctlV" role="group" aria-label="View"><button data-v="3d" aria-pressed="true">3D</button><button data-v="top" aria-pressed="false">Top</button><button data-v="side" aria-pressed="false">Side</button></div>
+  <div class="ctl" id="ctlZ" role="group" aria-label="Zoom"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div>
+  <div class="ctl" id="ctlG"><button id="gal" aria-pressed="false">Galactic plane</button></div>
+  <section id="inset" aria-label="The inner planets"><canvas id="inner" role="img" aria-label="Close-up of the paths of the three objects past Mercury, Venus, Earth and Mars"></canvas><h2>The inner planets</h2><button id="grow" aria-label="Show the inner planets on the big map">+</button></section>
+ </div>
+ <div id="strip"><button id="play"><svg width="13" height="16" aria-hidden="true"><path d="M1 1v14l11-7z" fill="currentColor"/></svg><span>Play</span></button><div id="tl"></div></div>
+ <aside id="side"></aside>
+ <div id="trendP"></div>
+</section>
+<section role="tabpanel" id="v-explained" aria-labelledby="t-explained" hidden></section>
+<section role="tabpanel" id="v-data" aria-labelledby="t-data" hidden></section>
+<section role="tabpanel" id="v-news" aria-labelledby="t-news" hidden></section>
+<section role="tabpanel" id="v-sources" aria-labelledby="t-sources" hidden></section>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+<script>
+/*DATA*/
+/*JS*/
+</script>
+</body>
+</html>
